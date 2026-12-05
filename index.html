@@ -77,6 +77,25 @@ details summary::-webkit-details-marker{display:none}
 .sheet>div{transition:transform .2s ease}
 .riskline{border-color:#f0b6ad;background:#fff6f3}
 .vtag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid}
+.seal-logo *{transform-box:view-box}
+.sl-tilt{animation:slTilt 3s ease-in-out infinite;transform-origin:85px 120px}
+.sl-blink{animation:slBlink 3.5s infinite;transform-origin:85px 70px}
+.sl-glint{animation:slGlint 2.2s infinite}
+.sl-clapL{animation:slClapL 1.6s ease-in-out infinite}
+.sl-clapR{animation:slClapR 1.6s ease-in-out infinite}
+.sl-coin{opacity:0;animation:slCoin 1.6s ease-in infinite}.sl-spin{animation:slSpin .5s linear infinite;transform-box:fill-box!important;transform-origin:center}.sl-s2{animation-duration:.42s}.sl-c2{animation-delay:.05s}.sl-c3{animation-delay:.32s}.sl-c4{animation-delay:.36s}
+.sl-burst{animation:slBurst 1.6s infinite;transform-origin:85px 86px}
+.sl-tw{animation:slTw 1.4s infinite;transform-box:fill-box!important;transform-origin:center}.sl-d1{animation-delay:.5s}.sl-d2{animation-delay:1s}
+@keyframes slTilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes slBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes slGlint{0%,70%,100%{opacity:0}80%{opacity:1}}
+@keyframes slClapL{0%,40%,100%{transform:none}10%,30%{transform:translate(11px,-3px)}20%{transform:translate(4px,-1px)}}
+@keyframes slClapR{0%,40%,100%{transform:none}10%,30%{transform:translate(-11px,-3px)}20%{transform:translate(-4px,-1px)}}
+@keyframes slCoin{0%,9%{opacity:0;transform:translateY(-6px)}11%{opacity:1;transform:translateY(0)}45%{opacity:1;transform:translateY(86px)}52%,100%{opacity:0;transform:translateY(90px)}}
+@keyframes slBurst{0%,8%,22%,28%,42%,100%{opacity:0;transform:scale(.4)}11%,31%{opacity:1;transform:scale(1.2)}}
+@keyframes slSpin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
+@keyframes slTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.seal-logo *{animation:none!important}}
 .warn{background:#fde3df;border:2px solid #f0b6ad;border-radius:12px;padding:8px 12px;font-size:12px}
 </style></head><body><div id="lock"><img src="icon-192.png" width="96" height="96" alt="" style="border-radius:22px">
 <b style="font-size:20px">海豹富大君</b><div class="t12 mu">請輸入密碼</div>
@@ -91,35 +110,37 @@ details summary::-webkit-details-marker{display:none}
 
 
 <div style="padding: 10px 12px 8px; display: flex; align-items: center; gap: 6px; background: #fff8ef; border-bottom: 1px solid #ecd8c4">
-<svg viewBox="0 0 170 140" width="78" height="64" style="flex: none; filter: drop-shadow(0 3px 4px rgba(138,90,60,.25))" role="img" aria-label="戴皇冠的海豹在金幣裡游泳">
-    <ellipse cx="85" cy="118" rx="78" ry="18" fill="#e9b63e" stroke="#c98a12" stroke-width="2"/>
-    <ellipse cx="85" cy="114" rx="66" ry="11" fill="#f6cf5c"/>
-    <g>
-      <ellipse cx="85" cy="92" rx="36" ry="27" fill="#9fb4c1"/>
-      <ellipse cx="85" cy="98" rx="23" ry="17" fill="#dfe8ed"/>
-      <ellipse cx="50" cy="96" rx="15" ry="7" fill="#8ea4b2" transform="rotate(25 50 96)"/>
-      <ellipse cx="122" cy="80" rx="15" ry="7" fill="#8ea4b2" transform="rotate(-40 122 80)"/>
-      <circle cx="85" cy="62" r="28" fill="#aac0cc"/>
-      <ellipse cx="74" cy="60" rx="5" ry="6" fill="#2a2320"/><ellipse cx="96" cy="60" rx="5" ry="6" fill="#2a2320"/>
-      <circle cx="75.8" cy="57.6" r="1.8" fill="#fff"/><circle cx="97.8" cy="57.6" r="1.8" fill="#fff"/>
-      <ellipse cx="66" cy="71" rx="5" ry="3" fill="#f3a3a0" opacity=".85"/><ellipse cx="104" cy="71" rx="5" ry="3" fill="#f3a3a0" opacity=".85"/>
-      <ellipse cx="85" cy="68" rx="3.6" ry="2.6" fill="#3b2417"/>
-      <path d="M79 72.5q3 3.5 6 0q3 3.5 6 0" fill="none" stroke="#3b2417" stroke-width="1.6" stroke-linecap="round"/>
-      <g stroke="#6f8796" stroke-width="1.2" stroke-linecap="round"><path d="M70 70l-13-2M70 73l-13 2M100 70l13-2M100 73l13 2"/></g>
-      <path d="M68 39l4-15 7 9 6-13 6 13 7-9 4 15z" fill="#f5c542" stroke="#c98a12" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="67" y="37" width="36" height="6" rx="2" fill="#e9b63e" stroke="#c98a12" stroke-width="1.5"/>
-      <circle cx="85" cy="40" r="2.4" fill="#d23f36"/><circle cx="75" cy="40" r="1.8" fill="#46a3a0"/><circle cx="95" cy="40" r="1.8" fill="#46a3a0"/>
-    </g>
-    <g fill="none" stroke="#fff3b0" stroke-width="2" stroke-linecap="round" opacity=".9"><path d="M38 104q47-14 94 0"/><path d="M26 112q59-12 118 0" opacity=".6"/></g>
-    <g fill="#f5c542" stroke="#c98a12" stroke-width="1.6">
-      <ellipse cx="40" cy="112" rx="11" ry="5"/><ellipse cx="62" cy="116" rx="11" ry="5"/><ellipse cx="108" cy="116" rx="11" ry="5"/><ellipse cx="130" cy="111" rx="11" ry="5"/>
-      <ellipse cx="85" cy="119" rx="11" ry="5"/><ellipse cx="52" cy="106" rx="9" ry="4"/><ellipse cx="119" cy="105" rx="9" ry="4"/>
-    </g>
-    <g fill="#f5c542" stroke="#c98a12" stroke-width="1.4">
-      <circle cx="140" cy="58" r="6"/><circle cx="152" cy="74" r="4.5"/><circle cx="131" cy="44" r="3.5"/>
-    </g>
-    <g fill="#fff3b0"><path d="M146 40l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path d="M28 92l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></g>
-  </svg>
+<svg class="seal-logo" viewBox="0 0 170 150" width="78" height="69" style="flex: none; filter: drop-shadow(0 3px 4px rgba(138,90,60,.25))" role="img" aria-label="戴皇冠的海豹在金幣裡拍手">
+<defs>
+<radialGradient id="slFace" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".75" stop-color="#e8a912"/><stop offset="1" stop-color="#b97a06"/></radialGradient>
+<linearGradient id="slRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#d99a0b"/><stop offset="1" stop-color="#8a5a02"/></linearGradient>
+<linearGradient id="slPile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#f2bf2c"/><stop offset="1" stop-color="#c98a12"/></linearGradient>
+<g id="slCoin"><circle r="6" fill="url(#slRim)"/><circle r="4.6" fill="url(#slFace)" stroke="#a86f05" stroke-width=".6"/><circle r="3.3" fill="none" stroke="#fff3b0" stroke-width=".5" opacity=".8"/><text y="1.9" text-anchor="middle" font-size="5" font-weight="900" fill="#9a6204" font-family="sans-serif">富</text><path d="M-3.2-2.4a4 4 0 0 1 3-2" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".9"/></g>
+</defs>
+<ellipse cx="85" cy="128" rx="78" ry="18" fill="url(#slPile)" stroke="#a86f05" stroke-width="2"/><ellipse cx="85" cy="124" rx="66" ry="11" fill="#ffd95a"/>
+<g class="sl-tilt">
+<ellipse cx="85" cy="102" rx="36" ry="27" fill="#9fb4c1"/><ellipse cx="85" cy="108" rx="23" ry="17" fill="#dfe8ed"/>
+<circle cx="85" cy="72" r="28" fill="#aac0cc"/>
+<g class="sl-blink"><ellipse cx="74" cy="70" rx="5" ry="6" fill="#2a2320"/><ellipse cx="96" cy="70" rx="5" ry="6" fill="#2a2320"/><circle cx="75.8" cy="67.6" r="1.8" fill="#fff"/><circle cx="97.8" cy="67.6" r="1.8" fill="#fff"/></g>
+<ellipse cx="66" cy="81" rx="5" ry="3" fill="#f3a3a0" opacity=".85"/><ellipse cx="104" cy="81" rx="5" ry="3" fill="#f3a3a0" opacity=".85"/>
+<ellipse cx="85" cy="78" rx="3.6" ry="2.6" fill="#3b2417"/><path d="M79 82.5q3 3.5 6 0q3 3.5 6 0" fill="none" stroke="#3b2417" stroke-width="1.6" stroke-linecap="round"/>
+<g stroke="#6f8796" stroke-width="1.2" stroke-linecap="round"><path d="M70 80l-13-2M70 83l-13 2M100 80l13-2M100 83l13 2"/></g>
+<path d="M68 49l4-15 7 9 6-13 6 13 7-9 4 15z" fill="#f5c542" stroke="#c98a12" stroke-width="1.8" stroke-linejoin="round"/><rect x="67" y="47" width="36" height="6" rx="2" fill="#e9b63e" stroke="#c98a12" stroke-width="1.5"/><circle cx="85" cy="50" r="2.4" fill="#d23f36"/><circle cx="75" cy="50" r="1.8" fill="#46a3a0"/><circle cx="95" cy="50" r="1.8" fill="#46a3a0"/>
+<path class="sl-glint" d="M92 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>
+<g class="sl-clapL"><ellipse cx="68" cy="100" rx="6.5" ry="12" fill="#7a92a2" stroke="#5f7889" stroke-width="1" transform="rotate(-18 68 100)"/></g>
+<g class="sl-clapR"><ellipse cx="102" cy="100" rx="6.5" ry="12" fill="#7a92a2" stroke="#5f7889" stroke-width="1" transform="rotate(18 102 100)"/></g>
+<g class="sl-burst" fill="none" stroke="#f5c542" stroke-width="2.2" stroke-linecap="round"><path d="M85 84v-6M77 87l-5-3M93 87l5-3"/></g>
+</g>
+<g transform="translate(50 30) scale(1.35)"><g class="sl-coin"><g class="sl-spin"><use href="#slCoin"/></g></g></g>
+<g transform="translate(120 26) scale(1.35)"><g class="sl-coin sl-c2"><g class="sl-spin sl-s2"><use href="#slCoin"/></g></g></g>
+<g transform="translate(36 48) scale(1.05)"><g class="sl-coin sl-c3"><g class="sl-spin"><use href="#slCoin"/></g></g></g>
+<g transform="translate(136 44) scale(1.05)"><g class="sl-coin sl-c4"><g class="sl-spin sl-s2"><use href="#slCoin"/></g></g></g>
+<g fill="none" stroke="#fff3b0" stroke-width="2" stroke-linecap="round" opacity=".9"><path d="M38 114q47-14 94 0"/><path d="M26 122q59-12 118 0" opacity=".6"/></g>
+<g fill="url(#slPile)" stroke="#a86f05" stroke-width="1.4"><ellipse cx="40" cy="122" rx="11" ry="5"/><ellipse cx="62" cy="126" rx="11" ry="5"/><ellipse cx="108" cy="126" rx="11" ry="5"/><ellipse cx="130" cy="121" rx="11" ry="5"/><ellipse cx="85" cy="129" rx="11" ry="5"/></g>
+<g fill="none" stroke="#fffbe0" stroke-width="1.3" stroke-linecap="round"><path d="M33 120.5q6-2 12-1.2"/><path d="M55 124.5q6-2 12-1.2"/><path d="M101 124.5q6-2 12-1.2"/><path d="M123 119.5q6-2 12-1.2"/><path d="M78 127.5q6-2 12-1.2"/></g>
+<g fill="#fff"><path class="sl-tw sl-d1" d="M66 121l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/><path class="sl-tw sl-d2" d="M112 120l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/><path class="sl-tw" d="M88 125l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></g>
+<g fill="#fff3b0"><path class="sl-tw" d="M146 50l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="sl-tw sl-d1" d="M28 102l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path class="sl-tw sl-d2" d="M140 100l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></g>
+</svg>
 <div style="flex: 1">
 <div style="display: inline-flex; flex-direction: column; align-items: stretch"><div style="font-family: 'Noto Serif TC', serif; font-size: 24px; font-weight: 900; line-height: 1.1"><span style="background: linear-gradient(180deg, #f7cf4a 0%, #e3a51c 42%, #b8780a 56%, #e8b52e 74%, #946006 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #5e3a10)">海豹</span><span style="display: inline-flex; align-items: center; justify-content: center; width: 1.2em; height: 1.2em; margin: 0 4px; vertical-align: -0.12em; background: radial-gradient(circle at 35% 30%, #e8584d, #a8231b 72%); border: 2.5px double #F2C75C; border-radius: 8px; transform: rotate(-7deg); box-shadow: 0 2px 0 #6e1712, inset 0 0 5px rgba(0,0,0,.25)"><span style="font-size: .86em; background: linear-gradient(180deg, #fff3b8 0%, #f6cf5c 45%, #e3a51c 60%, #ffe07a 80%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #5a0f0b)">富</span></span><span style="background: linear-gradient(180deg, #f7cf4a 0%, #e3a51c 42%, #b8780a 56%, #e8b52e 74%, #946006 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 #5e3a10)">大君</span></div>
 <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; font-family: 'Noto Serif TC', serif; font-size: 9px; font-weight: 500; letter-spacing: 1px; color: #a07c5e; white-space: nowrap"><span style="flex: 1; min-width: 6px; height: 1px; background: linear-gradient(90deg, transparent, #D9A75F)"></span>今日信大君<span style="color: #D9A75F; letter-spacing: 0; font-size: 7px">◆</span>明日海豹富<span style="flex: 1; min-width: 6px; height: 1px; background: linear-gradient(90deg, #D9A75F, transparent)"></span></div></div>
