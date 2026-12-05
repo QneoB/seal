@@ -258,6 +258,7 @@ function stockCard(s){
  d+=kv('毛利率',qtrail(s,'gm','%')+(qy.gm!=null?`（去年同季 ${qy.gm}%）`:''));
  d+=kv('營益率',qtrail(s,'opm','%')+(qy.opm!=null?`（去年同季 ${qy.opm}%）`:''));
  d+=kv('單季 EPS',qtrail(s,'eps')+(qy.eps!=null?`（去年同季 ${qy.eps}）`:''));
+ if(s.eps_ytd!=null)d+=kv('全年 EPS',`今年累計 <b>${s.eps_ytd}</b>${s.eps_ttm!=null?`｜近四季 <b>${s.eps_ttm}</b>`:''}${s.pe_ttm!=null?`｜本益比 <b>${s.pe_ttm}</b> 倍`:''}`);
  if(rv)d+=kv(rv.m.slice(5)+' 月營收',`年增 ${fmt(rv.yoy)}%${s.rev_vs_qavg!=null?`｜比上季月均 ${s.rev_vs_qavg>0?'+':''}${s.rev_vs_qavg}%`:''}`);
  if(s.runrate_eps!=null)d+=kv('推算本季 EPS',`約 ${s.runrate_eps}（以月營收動能推算）`);
  if(s.estimate){const e=s.estimate;d+=kv('法人預估',e.valid?`${e.src}（${e.date}）${e.implied_q!=null?`→ 本季隱含 ${e.implied_q}`:''}`:`${e.src}：早於季報或日期不明，<b>不採用</b>`)}
@@ -327,6 +328,27 @@ function radarBody(R){if(!R)return '<div class="card t12 mu">還沒有雷達資�
  <table class="tb" style="margin-top:6px"><tr><th>條件</th><th>筆數</th><th>季線上</th><th>季線下</th></tr>${bt.map(b=>`<tr><td>${b.k}</td><td>${fmt(b.n)}</td><td>${pc(b.up)}</td><td>${pc(b.dn)}</td></tr>`).join('')}</table>
  <div class="t12" style="margin-top:6px">數字是每筆平均報酬（筆數少於 20 顯示 —）。${R.win_rate!=null?`季線上「突破＋多頭」勝率約 ${R.win_rate}%：大部分小賠、少數大賺，照規則停損才賺得到錢。`:''}資料只涵蓋 ${R.days} 個交易日，會隨每天累積更新；可能是巧合，僅供參考。</div></details></div>
  <div class="t12 mu" style="text-align:center">價量、法人：證交所；月營收：公開資訊觀測站。觀察名單不是買進建議。</div>`}
+function phaseCard(P,m,toSell,watch,core,nextEv){
+ const col={bull:'var(--up)',edge:'var(--y)',rebound:'#c9701a',falling:'var(--dn)'}[P.phase]||'var(--ink)';
+ const acts=[];if(toSell.length)acts.push(`<b>${esc(toSell.map(s=>s.name).join('、'))}</b>：各賣一半（價位在下表）`);if(watch.length)acts.push(`<b>${esc(watch.map(s=>s.name).join('、'))}</b>：先不動，下次月營收再決定`);acts.push(`<b>核心 ${core.length} 檔</b>：不動${m.batch1?'':'、不加碼'}`);
+ const chg=P.changes&&P.changes.length?`<div style="background:#fff3d6;border-radius:10px;padding:6px 10px;margin-top:8px"><span class="k">跟 ${md2(P.since)} 比，有變化</span>${P.changes.map(c=>`<div class="t13">• ${esc(c)}</div>`).join('')}</div>`:`<div class="t12 mu" style="margin-top:6px">${P.since?'跟 '+md2(P.since)+' 比：沒有變化，照原計畫':'今天開始記錄，下次更新起會標出「跟上次比」的變化'}</div>`;
+ const f=v=>v==null?'—':fmt(v);
+ const lv=P.levels.map(l=>`<div style="display:grid;grid-template-columns:52px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px"><b>${esc(l.name)}</b><div>${l.up?`<div><span style="color:var(--up)">▲ ${f(l.up[0])}</span> ${esc(l.up[1])}</div>`:''}${l.dn?`<div><span style="color:var(--dn)">▼ ${f(l.dn[0])}</span> ${esc(l.dn[1])}</div>`:''}${l.dn2?`<div><span style="color:var(--dn)">▼ ${f(l.dn2[0])}</span> ${esc(l.dn2[1])}</div>`:''}</div></div>`).join('');
+ const ev=P.ev.map(e=>`<div class="t13" style="padding:3px 0"><b style="color:${e.sign>0?'var(--up)':(e.sign<0?'var(--dn)':'var(--mu)')}">${e.sign>0?'＋':(e.sign<0?'－':'○')} ${esc(e.k)}</b>　${esc(e.v)}</div>`).join('');
+ const sc=P.scen.map(x=>`<div class="t13" style="padding:4px 0;border-bottom:1px dashed var(--line)"><b style="color:${x.k==='偏多'?'var(--up)':(x.k==='偏空'?'var(--dn)':'var(--y)')}">${x.k}</b>　${esc(x.t)}<div class="t12 mu">→ ${esc(x.do)}</div></div>`).join('');
+ return `<div class="peach" style="box-shadow:0 6px 0 #e8c9a8">
+ <div class="row"><span class="k">大盤階段・${md2(P.date)} 收盤 ${fmt(P.close)}</span></div>
+ <div style="font-size:21px;font-weight:900;margin:4px 0 2px;line-height:1.3;color:${col}">${esc(P.title)}</div>
+ <div class="t13" style="font-weight:700">${esc(P.do)}</div>
+ <div class="t12 mu">${esc(P.risk_line)}</div>
+ <div style="background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:6px"><span class="k">這週要做的事（任一天 10 點後即可）</span>${acts.map(a=>`<div class="chk"><i></i><span>${a}</span></div>`).join('')}</div>
+ ${chg}
+ <div style="background:#fff;border-radius:14px;padding:8px 12px;margin-top:8px"><span class="k">關鍵價位表（碰到才需要動作）</span>${lv}</div>
+ <details style="margin-top:8px"><summary>為什麼這樣判斷 ▾</summary>
+ ${P.stat_line?`<div class="t13">${esc(P.stat_line)}</div>`:''}
+ <div class="k" style="margin-top:8px">證據（只能加減分，不推翻階段）</div>${ev}<div class="t12 mu">${esc(P.ev_line)}</div>
+ <div class="k" style="margin-top:8px">接下來三種劇本</div>${sc}</details>
+ ${nextEv.length?`<div style="background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px"><span class="k">下個重大事件</span><div class="t13"><b>${esc(nextEv.map(e=>md2(e.d)+' '+e.t).join('・'))}</b></div></div>`:''}</div>`}
 function holdPage(X,D){const H=X&&X.hold;if(!H)return '<div class="sec"><div class="warn">還沒有 seal_extra.json，請在 ~/market 執行：python3 seal_extra.py</div></div>';
  const a=H.alloc,m=D.market,rg=H.regime,bt=H.backtest;
  return `<div class="sec"><div class="peach"><div class="k">白話結論</div><div class="big">你 ${Math.floor(a.core/10)} 成多是核心續抱，這頁規則只管衛星和現金</div><div class="t13">核心 ${a.core}% 不看季線、只看基本面出場條件。衛星 ${a.sat}% 看財報、月營收與大盤連動進出；現金 ${a.cash}% 照大盤分 3 批加碼，第 3 批在 ${fmt(m.q2)}。</div></div>
@@ -364,20 +386,8 @@ async function main(){
  if(F)mk+=dcard('外資動向','#A6BDBB',F.tone,F.line,F.summary,"openSheet(foreignSheet(window.X.foreign))");
  if(C)mk+=dcard('市場擁擠度','#E6CF97',C.tone,C.line,C.items.join('｜'),"openSheet(crowdSheet(window.X.crowd))");
  if(SC)mk+=dcard('主流族群','#D9BCC0',SC.tone,SC.line,`近 ${SC.days} 日最強：${SC.top.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}｜最弱：${SC.bot.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}`,"openSheet(sectorSheet(window.X.sectors))");
- const nextEv=EV.filter(e=>e.d>=m.date).slice(0,2);
- $('#home').innerHTML=`<div class="sec"><div class="peach" style="box-shadow:0 6px 0 #e8c9a8">
- <div class="k">本週・一句話結論</div><div style="font-size:21px;font-weight:900;margin:4px 0 8px;line-height:1.3">${head}</div>
- <div style="background:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
- ${toSell.length?`<div class="chk"><i></i><span><b>${toSell.map(s=>s.name).join('、')}：各賣一半</b>（價格在小海豹們頁）</span></div>`:''}
- ${watch.length?`<div class="chk"><i></i><span><b>${watch.map(s=>s.name).join('、')}：先不動</b>，下次月營收再決定</span></div>`:''}
- <div class="chk"><i></i><span><b>核心 ${core.length} 檔不動${m.batch1?'':'、不加碼'}</b>；到價提醒：加權 ${fmt(m.ma20)}／${fmt(m.q2)}</span></div></div>
- <div class="t12 mu" style="margin-top:6px">這週任一天 10 點後下單即可，不用搶第一天；掛單價每天依最新月線更新</div>
- <div class="grid3" style="margin-top:10px">
- <div class="stat" style="border:0;background:#fff8ef"><span class="k">轉強看</span><b style="color:var(--up)">${fmt(m.q2)}</b><span class="mu" style="font-size:10px">站回季線+2%</span></div>
- <div class="stat" style="border:0;background:#fff8ef"><span class="k">轉弱看</span><b style="color:var(--dn)">${fmt(m.ma20)}</b><span class="mu" style="font-size:10px">跌破月線</span></div>
- <div class="stat" style="border:0;background:#fff8ef"><span class="k">大盤 20 日風險</span><b>${risk&&risk.mdd!=null?risk.mdd+'%':'—'}</b><span class="mu" style="font-size:10px">預期最大回檔</span></div></div>
- <details style="margin-top:8px"><summary>為什麼這樣判斷 ▾</summary><div class="t13">${md0?`外資今日 ${fmt(md0.fi)} 億。`:''}加權 ${fmt(m.close)}，${m.below_ma60?'在季線下':'在季線上'}。衛星看財報、月營收、抗跌度，兩項以上偏壞才賣；核心看財報出場條件，不跟著股價賣。大盤站回 ${fmt(m.q2)} 且個股轉強才買回。</div></details>
- ${nextEv.length?`<div style="background:#fff;border-radius:12px;padding:8px 12px;margin-top:8px"><span class="k">下個重大事件</span><div class="t13"><b>${esc(nextEv.map(e=>md2(e.d)+' '+e.t).join('・'))}</b></div></div>`:''}</div>
+ const nextEv=EV.filter(e=>e.d>=m.date).slice(0,2);const PH=X&&X.phase;
+ $('#home').innerHTML=`<div class="sec">${PH?phaseCard(PH,m,toSell,watch,core,nextEv):`<div class="peach"><div class="k">本週・一句話結論</div><div class="big">${head}</div></div>`}
  <div class="k" style="margin-top:2px">今日動態（點卡片看證據）</div>${mk}
  <div class="card" onclick="go('stocks')"><div class="row"><span class="pill" style="background:#46633b">小海豹們</span></div><div style="font-size:15px;font-weight:700;margin:6px 0 4px">核心 ${coreG} 綠 ${core.length-coreG} 黃｜衛星 ${toSell.length} 檔處理、${watch.length} 檔觀察</div></div>
  <div class="card" onclick="go('score')"><div class="row"><span class="pill" style="background:#697D95">加碼計畫</span><span class="ml t12 mu">${[m.batch1,m.batch2,m.batch3].filter(Boolean).length}/3 成立</span></div><div style="font-size:15px;font-weight:700;margin:6px 0 4px">${m.batch1?'第 1 批成立':'今天不加碼'}，候選第一名：${rk[0]?rk[0].name:'—'}</div></div>
@@ -392,7 +402,7 @@ async function main(){
  $('#stocks').innerHTML=`<div class="sec"><div class="peach"><div class="k">白話結論</div><div class="big">${toSell.length?`核心不動；衛星只動 ${toSell.map(s=>s.name).join('、')}`:'核心不動，衛星也不用動'}</div><div class="t13">判斷看三層：<b>季報</b>（獲利品質）＋<b>月營收</b>（最新動能）＋<b>法人預估</b>（只採季報公布後的）。</div></div>
  <div class="grid3"><div class="stat"><b style="color:var(--g)">${coreG}</b><span class="t12">核心綠燈</span></div><div class="stat"><b style="color:var(--y)">${core.length-coreG}</b><span class="t12">核心黃燈</span></div><div class="stat"><b style="color:var(--r)">${toSell.length}</b><span class="t12">衛星要處理</span></div></div>
  <div style="font-size:14px;font-weight:900;color:#697D95">核心・長期續抱</div>${core.map(stockCard).join('')}
- <div style="font-size:14px;font-weight:900;color:#D98B5F">衛星・賣還是抱</div><div class="t12 mu">財報、月營收、抗跌度三個一起看，兩個以上偏壞才動。</div>${sat.map(stockCard).join('')}
+ <div style="font-size:14px;font-weight:900;color:#D98B5F">衛星・賣還是抱</div><div class="t12 mu">財報、月營收、抗跌度兩項以上轉壞才動。${(()=>{const B=X&&X.sat_bt;if(!B||!B.verdict)return '<b>規則驗證中</b>';return B.verdict==='有效'?`<b style="color:var(--g)">回測有效</b>：轉壞的公司之後 60 天平均落後大盤 ${Math.abs(B.bad2.ex-B.good.ex).toFixed(1)}%（${B.bad2.n} 筆）`:(B.verdict==='弱'?`<b style="color:var(--y)">回測效果弱</b>：轉壞的公司只落後 ${Math.abs(B.bad2.ex-B.good.ex).toFixed(1)}%，賣不賣差別不大`:`<b style="color:var(--r)">回測無效</b>：轉壞的公司沒有比較差，賣出只當參考`)})()}</div>${sat.map(stockCard).join('')}
  <div class="t12 mu" style="text-align:center;padding:8px 0">季報、月營收：公開資訊觀測站（單季由累計推算）；股價、法人：證交所。</div></div>`;
 
  // score
