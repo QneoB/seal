@@ -230,7 +230,7 @@ details summary::-webkit-details-marker{display:none}
 <ellipse cx="24" cy="27" rx="1.8" ry="1.2" fill="#3b2417"/>
 <circle cx="16.5" cy="27" r="1.8" fill="#f2a9a0" opacity=".7"/><circle cx="31.5" cy="27" r="1.8" fill="#f2a9a0" opacity=".7"/>
 <path d="M19 29 h-5 M19 30.5 h-5 M29 29 h5 M29 30.5 h5" stroke="#6b7680" stroke-width=".6"/>
-</g></svg></span></span><span class="lab">我的 10 檔</span></button></div>
+</g></svg></span></span><span class="lab" id="myN">我的持股</span></button></div>
 <div id="home"></div>
 </section>
 <section class="page" id="p-stocks"><div class="hd">小海豹們<span class="ml mu" style="font-size:12px;font-weight:400" id="stkDate"></span></div><div id="stocks"></div></section>
@@ -501,7 +501,7 @@ async function main(){
  const D=await getJSON('seal_data.json');const MD=await getJSON('market_data.json');const X=await getJSON('seal_extra.json');window.X=X;window.D=D;
  if(!D){$('#home').innerHTML='<div class="sec"><div class="warn">資料暫時讀不到，請稍後再開</div></div>';return}
  const m=D.market;const S=D.stocks;const core=S.filter(s=>s.group==='core'),sat=S.filter(s=>s.group==='sat');
- $('#hdrDate').textContent=(m.date||'').slice(5).replace('-','/');$('#genTime').textContent=D.generated+' 更新';$('#stkDate').textContent=(m.date||'')+' 收盤';
+ $('#myN').textContent=`我的 ${S.length} 檔${(D.watch||[]).length?'＋'+D.watch.length:''}`;$('#hdrDate').textContent=(m.date||'').slice(5).replace('-','/');$('#genTime').textContent=D.generated+' 更新';$('#stkDate').textContent=(m.date||'')+' 收盤';
  const h=D.health,fresh=h.stock_date===h.index_date&&h.rev_month;
  $('#health').innerHTML=`<span style="color:${fresh?'var(--g)':'var(--y)'}">● ${fresh?'資料完整':'部分資料過期'}</span>`;
  const toSell=sat.filter(s=>s.light==='r'||s.action==='先賣一半'),watch=sat.filter(s=>s.action==='觀察');
