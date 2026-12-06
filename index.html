@@ -333,8 +333,8 @@ function stockCard(s){
  if(rv)d+=kv(rv.m.slice(5)+' 月營收',`年增 ${fmt(rv.yoy)}%${s.rev_vs_qavg!=null?`｜比上季月均 ${s.rev_vs_qavg>0?'+':''}${s.rev_vs_qavg}%`:''}`);
  if(s.runrate_eps!=null)d+=kv('推算本季 EPS',`約 ${s.runrate_eps}（以月營收動能推算）`);
  if(s.estimate){const e=s.estimate;d+=kv('法人預估',e.valid?`${e.src}（${e.date}）${e.implied_q!=null?`→ 本季隱含 ${e.implied_q}`:''}`:`${e.src}：早於季報或日期不明，<b>不採用</b>`)}
- d+=kv('抗跌度',s.down_beta!=null?`大盤跌時 ${s.down_beta} 倍、漲時 ${s.up_beta} 倍`:'—');
- d+=kv('法人 5 日',`外資 ${fmt(s.fi5)} 張、投信 ${fmt(s.it5)} 張`);
+ d+=kv('抗跌度',s.down_beta!=null?`大盤跌時 ${s.down_beta} 倍、漲時 ${s.up_beta} 倍<span class="mu">（僅參考）</span>`:'—');
+ d+=kv('法人 5 日',`外資 ${fmt(s.fi5)} 張、投信 ${fmt(s.it5)} 張<span class="mu">（5 年回測不顯著，僅參考）</span>`);
  d+=kv('股價',`${fmt(s.close)}｜月線 ${fmt(s.ma20)}｜季線 ${fmt(s.ma60)}（${s.vs60>0?'+':''}${s.vs60}%）`);
  if(s.bad&&s.bad.length)d+=`<div class="t12" style="margin-top:6px;color:var(--r)">偏壞：${s.bad.join('、')}</div>`;
  if(s.fq){const F=s.fq,p=v=>v==null?'—':(v>0?'+':'')+v.toFixed(0)+'%',cf=F.cf||{},dy=F.days||{};
@@ -344,6 +344,9 @@ function stockCard(s){
   if((F.notes||[]).length)t+=`<br><span class="mu">提醒：${F.notes.join('；')}</span>`;
   d+=`<div class="t12" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#f6efe6">${t}</div>`}
  d+=valDetail(s);
+ {const E=(window.X||{}).early||{};const w=(E.warn||[]).find(x=>x.c===s.code);const hi=(E.held_in||[]).find(x=>x.c===s.code);
+  if(w)d+=`<div class="t12" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#fdf0e3"><b style="color:var(--r)">擴產警示</b>：非流動資產年增 ${w.nca_g}%。5 年回測這類公司之後 60 天平均落後大盤（是平均現象，不是看壞）。要確認：擴產有沒有訂單或預收款撐著、法說會說的用途與時程、擴產後營收與現金流有沒有跟上（資產周轉回升）、主要客戶夠不夠強。</div>`;
+  if(hi)d+=`<div class="t12" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef3ea"><b>營收加速</b>：近 3 月營收年增 ${hi.yoy.join('→')}%${hi.q===false?'，但最新一季財報品質未過':(hi.q?'，財報品質佳':'')}</div>`}
  const ex=window.X&&window.X.exits&&window.X.exits[s.code];
  if(ex)d+=`<div class="t12" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:${ex.hit.length?'#fde3df':'#eef3ea'}"><b>出場條件：</b>${ex.text}<br>${ex.hit.length?'<b style="color:var(--r)">⚠️ 已觸發：'+ex.hit.join('、')+'</b>':'✅ 目前沒觸發（'+ex.checks.join('；')+'）'}${ex.manual?'<br><span class="mu">另需人工確認：'+ex.manual+'</span>':''}</div>`;
  let act='';
@@ -404,7 +407,7 @@ function radarBody(R){if(!R)return '<div class="card t12 mu">還沒有雷達資�
  return `<div class="row"><b style="font-size:14px">觀察名單</b><span class="ml t12 mu">${md2(R.date)}・掃描 ${R.n_scan} 檔符合</span></div><div class="t12 mu">全市場上市股票（20 日均成交金額 1 億以上）篩出；催化只採月營收（公開資訊觀測站），新聞請自行點開確認。</div>${cards}
  <div class="card"><details><summary>回測證據 ▾</summary><div class="t12 mu">全市場上市股，${R.from}～${md2(R.date)}；隔日開盤買、扣成本 0.4%；停損 -10%、破月線或 40 天出場</div>
  <table class="tb" style="margin-top:6px"><tr><th>條件</th><th>筆數</th><th>季線上</th><th>季線下</th></tr>${bt.map(b=>`<tr><td>${b.k}</td><td>${fmt(b.n)}</td><td>${pc(b.up)}</td><td>${pc(b.dn)}</td></tr>`).join('')}</table>
- <div class="t12" style="margin-top:6px">數字是每筆平均報酬（筆數少於 20 顯示 —）。${R.win_rate!=null?`季線上「突破＋多頭」勝率約 ${R.win_rate}%：大部分小賠、少數大賺，照規則停損才賺得到錢。`:''}資料只涵蓋 ${R.days} 個交易日，會隨每天累積更新；可能是巧合，僅供參考。</div></details></div>
+ <div class="t12" style="margin-top:6px">數字是每筆平均報酬（筆數少於 20 顯示 —）。${R.win_rate!=null?`季線上「突破＋多頭」勝率約 ${R.win_rate}%：大部分小賠、少數大賺，照規則停損才賺得到錢。`:''}${(R.bt5||{})["突破＋多頭"]?(()=>{const x=R.bt5["突破＋多頭"],r=R.bt5["隨便選"]||{};return `5 年重測（2022～2026 上市、同一套出場）：突破＋多頭每筆平均 ${x.avg>0?"+":""}${x.avg}%（隨便選 ${r.avg}%），季線上 ${x.up>0?"+":""}${x.up}%、季線下 ${x.dn}%，勝率 ${x.win}%；各年：${Object.entries(x.years).map(([y,v])=>y+" "+(v>0?"+":"")+v+"%").join("、")}。只在大盤季線上才有優勢，而且有些年份整體虧損，只當觀察名單。`})():`資料只涵蓋 ${R.days} 個交易日，會隨每天累積更新；可能是巧合，僅供參考。`}</div></details></div>
  <div class="t12 mu" style="text-align:center">價量、法人：證交所；月營收：公開資訊觀測站。觀察名單不是買進建議。</div>`}
 function phaseCard(P,m,toSell,watch,core,nextEv){
  const col={bull:'var(--up)',edge:'var(--y)',rebound:'#c9701a',falling:'var(--dn)'}[P.phase]||'var(--ink)';
@@ -498,7 +501,7 @@ function flowPage(F,D,T,E){if(!F)return '<div class="sec"><div class="warn">還�
  <div style="font-size:14px;font-weight:900;color:#4E8B5F">資金流入中</div>${hot.length?hot.map(card).join(''):'<div class="t13 mu">目前沒有明顯的資金流入族群。</div>'}
  <div style="font-size:14px;font-weight:900;color:#C0614F">賣壓或降溫</div>${cold.map(card).join('')||'<div class="t13 mu">沒有</div>'}
  <details class="card"><summary>其他族群（持平）▾</summary>${mid.map(card).join('')}</details>
- <div data-endfold class="t12 mu" style="text-align:center;padding:8px 0">資料：證交所每日行情與三大法人買賣超（只含上市股票，上櫃未納入）。產業分類只含上市股票；跨產業題材另列在上方，含上櫃成分股。資金流入代表市場正在關注，不代表一定會漲；非投資顧問建議。</div></div>`}
+ <div data-endfold class="t12 mu" style="text-align:center;padding:8px 0">資料：證交所每日行情與三大法人買賣超（只含上市股票，上櫃未納入）。產業分類只含上市股票；跨產業題材另列在上方，含上櫃成分股。資金流入代表市場正在關注，不代表一定會漲（這是描述現況，沒有回測驗證過能不能預測漲跌，只當觀察）；非投資顧問建議。</div></div>`}
 function autoFold(root){if(!root)return;root.querySelectorAll('[data-fold]').forEach(h=>{const d=document.createElement('details');d.className='fold';const s=document.createElement('summary');const a=document.createElement('span');a.textContent=h.dataset.fold;const b=document.createElement('span');b.className='fm';b.textContent=h.dataset.meta||'';s.append(a,b);const body=document.createElement('div');body.className='fb';d.append(s,body);let n=h.nextSibling;while(n&&!(n.nodeType===1&&(n.hasAttribute('data-fold')||n.hasAttribute('data-endfold')))){const nx=n.nextSibling;body.appendChild(n);n=nx}h.replaceWith(d)})}
 function holdPage(X,D){const H=X&&X.hold;if(!H)return '<div class="sec"><div class="warn">還沒有 seal_extra.json，請在 ~/market 執行：python3 seal_extra.py</div></div>';
  const a=H.alloc,m=D.market,rg=H.regime,bt=H.backtest;
@@ -573,7 +576,7 @@ async function main(){
  <div class="t13" style="margin-top:4px">${md2(m.date)}：已連 ${m.above_ma20_days} 天收在月線上；月線 ${fmt(m.ma20)}，5 天前 ${fmt(m.ma20_5)}（${m.ma20>m.ma20_5?'往上':'還在往下'}）→ ${m.batch1?'<b style="color:var(--g)">成立</b>':'未成立'}。</div>
  ${B1?`<div class="t13" style="margin-top:6px"><b>回測 ${B1.from.slice(0,4)} 年起 ${B1.n} 次：</b>${B1.win}/${B1.done} 次成功（20 天後上漲、沒再破底）。平均只比等季線 +2% 便宜約 ${B1.avg_cheaper}%，所以第 1 批只放 1/3，並靠「跌回月線 2 天就暫停」擋住失敗。</div>
  <table class="tb" style="margin-top:6px"><tr><th>訊號日</th><th>指數</th><th>20 天後</th><th>結果</th></tr>${B1.rows.slice().reverse().map(r=>`<tr><td>${r.d}</td><td>${fmt(r.c)}</td><td>${r.ret20!=null?(r.ret20>0?'+':'')+r.ret20+'%':'進行中'}</td><td>${r.ok==null?'—':(r.ok?'✅':'❌')}</td></tr>`).join('')}</table>`:''}</details></div>
- <div data-fold="個股評分" data-meta="${rk.map(s=>s.name+' '+s.score.total).slice(0,3).join('、')}"></div><div class="t12 mu">基本面 35%・抗跌度 20%・估值 20%・籌碼 15%・技術 10%</div>${rk.map(scoreCard).join('')}</div>`;
+ <div data-fold="個股評分" data-meta="${rk.map(s=>s.name+' '+s.score.total).slice(0,3).join('、')}"></div><div class="t12 mu">基本面 50%・估值 30%・抗跌度 10%・籌碼 5%・技術 5%（12/7 依 5 年回測調整：法人、抗跌、技術訊號不顯著）</div>${rk.map(scoreCard).join('')}</div>`;
 
  // radar
  $('#flow').innerHTML=flowPage(X&&X.flow,D,X&&X.themes,X&&X.early);if(X&&X.flow)$('#flowDate').textContent=X.flow.date+' 收盤';
