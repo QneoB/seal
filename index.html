@@ -301,6 +301,11 @@ async function unlock(pw,remember){
   BUNDLE=B;if(remember){try{localStorage.setItem('seal_pw',pw)}catch(e){}}
   document.getElementById('lock').remove();main();
  }catch(e){msg.textContent=e.message==='net'?'連不上，請確認網路':'這台裝置的瀏覽器太舊，請更新系統後再試'}}
+// 自動換新版：每次打開或切回來時檢查網站有沒有新版本，有就自動重新載入
+const BUILD='1796537664';
+const LOADED=Date.now();
+async function checkNew(){if(Date.now()-LOADED>30*60*1000)return location.reload();try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkNew()});setTimeout(checkNew,1500);
 document.getElementById('lockF').onsubmit=e=>{e.preventDefault();unlock(document.getElementById('pw').value,document.getElementById('remember').checked)};
 (()=>{let p=null;try{p=localStorage.getItem('seal_pw')}catch(e){};if(p)unlock(p,true)})();
 
@@ -484,6 +489,7 @@ async function main(){
  <div class="card" onclick="go('hold')" style="cursor:pointer;padding:10px 14px"><div class="row"><b>續抱還是波段</b><span class="ml t12 mu">資金分配・壓力測試・回測 ›</span></div></div>
  <div style="font-size:14px;font-weight:900;color:#697D95">核心・長期續抱</div>${core.map(stockCard).join('')}
  <div style="font-size:14px;font-weight:900;color:#D98B5F">衛星・賣還是抱</div><div class="t12 mu">財報、月營收、抗跌度兩項以上轉壞才動。${(()=>{const B=X&&X.sat_bt;if(!B||!B.verdict)return '<b>規則驗證中</b>';return B.verdict==='有效'?`<b style="color:var(--g)">回測有效</b>：轉壞的公司之後 60 天平均落後大盤 ${Math.abs(B.bad2.ex-B.good.ex).toFixed(1)}%（${B.bad2.n} 筆）`:(B.verdict==='弱'?`<b style="color:var(--y)">回測效果弱</b>：轉壞的公司只落後 ${Math.abs(B.bad2.ex-B.good.ex).toFixed(1)}%，賣不賣差別不大`:`<b style="color:var(--r)">回測無效</b>：轉壞的公司沒有比較差，賣出只當參考`)})()}</div>${sat.map(stockCard).join('')}
+ ${(D.watch||[]).length?`<div style="font-size:14px;font-weight:900;color:#8A9A5B">觀察股・還沒買</div><div class="t12 mu">只看體質，不算進持股比例。🟢 三項都沒轉壞、🟡 1 項轉弱、🔴 2 項以上轉弱先別買；要不要買還是看「加碼」頁的大盤條件。</div>${D.watch.map(stockCard).join('')}`:''}
  <div class="t12 mu" style="text-align:center;padding:8px 0">季報、月營收：公開資訊觀測站（單季由累計推算）；股價、法人：證交所。</div></div>`;
 
  // score
