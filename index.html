@@ -450,19 +450,30 @@ function valDetail(s){const V=(((window.X||{}).valuation)||{}).by||{};const v=V[
  <div class="t12" style="margin-top:4px">現價 ${fmt(v.price)} → <b>${v.pos}</b>｜目前${v.method} ${v.now}（區間 ${v.band.join('／')}）${v.fwd_fair?`<br>用明年預估 EPS 算的合理價約 ${fmt(v.fwd_fair)}`:''}</div>
  ${v.reliable?'':`<div class="t12" style="color:var(--y)">⚠️ 參考性低：${esc(v.why_low.join('；'))}</div>`}<div class="t12 mu">只當參考，不是買賣訊號（未回測）。資料：證交所。</div></div>`}
 
-function earlyBlock(E,D){if(!E)return '';
- const held={};(D.stocks||[]).concat(D.watch||[]).forEach(s=>held[s.code]=s.group==='watch'?'觀察':'持股');
+function earlyBlock(E,D){if(!E||!E.picks)return '';
  const sg=v=>v==null?'—':(v>0?'+':'')+v;const B=E.bt||{};
- const vc={'有效':'var(--g)','弱':'var(--y)','無效':'var(--r)','樣本不足':'var(--y)'}[E.verdict]||'var(--y)';
- const row=(k,g)=>{const a=(B[g]||{})[20]||{},b=(B[g]||{})[60]||{};return `<tr><td>${k}</td><td>${a.n||0}</td><td>${sg(a.avg)}%</td><td>${a.win??'—'}%</td><td>${b.n||0}</td><td>${sg(b.avg)}%</td><td>${sg(b.med)}%</td><td>${b.win??'—'}%</td></tr>`};
- const pk=(E.picks||[]).map(p=>`<div class="row t12" style="padding:4px 0;border-top:1px solid #f0e4d6"><b>${esc(p.n)}</b><span class="mu">${esc(p.c)}</span>${held[p.c]?`<span class="vtag">${held[p.c]}</span>`:''}${(p.themes||[]).map(t=>`<span class="vtag">${esc(t)}</span>`).join('')}<span class="ml">營收年增 ${p.yoy.map(v=>Math.round(v)+'%').join('→')}｜20 日贏大盤 ${sg(p.ex20)}%｜離季線 ${sg(p.vs60)}%｜法人 20 日 ${sg(p.inst)} 張</span></div>`).join('');
- return `<div data-fold="早期訊號" data-meta="回測 ${esc(E.verdict)}・${E.n_early} 檔"></div><div class="t12 mu" style="padding:6px 2px">營收加速、股價還沒動的公司</div>
- <div class="card"><div class="t12 mu">規則（事先定好、不依回測調整）：${esc(E.rule)}</div>
- <div class="t13" style="margin-top:6px"><b>同一規則回測（${(E.months||[]).length} 次月營收公布）：<span style="color:${vc}">${esc(E.verdict)}</span></b>${E.why?'，'+esc(E.why):''}</div>
- <table style="width:100%;font-size:11px;margin-top:6px"><tr><th></th><th>20天筆數</th><th>贏大盤</th><th>勝率</th><th>60天筆數</th><th>贏大盤</th><th>中位數</th><th>勝率</th></tr>${row('早期訊號','early')}${row('營收加速但已漲','ran')}${row('全部股票','base')}</table>
- <div class="t12 mu" style="margin-top:4px">「贏大盤」是之後 20／60 個交易日的報酬減掉加權指數報酬的平均。回測期間只有約一年、同一種市場環境，結果可能換個行情就不成立；回測顯示無效或樣本不足時，下面的名單只當觀察，不當買進依據。</div></div>
- <div class="card"><div class="row"><b>${esc(E.month)} 營收的訊號</b><span class="ml t12 mu">${E.n_early} 檔符合，另有 ${E.n_ran} 檔營收加速但股價已先漲</span></div>${pk||'<div class="t13 mu">本月沒有符合的公司。</div>'}
- <div class="t12 mu" style="margin-top:6px">下一步：用財報健檢確認獲利品質與現金流，再決定要不要加入觀察股。${E.otc?'':'上櫃股價資料尚未取得，名單暫時只有上市公司。'}</div></div>`}
+ const pk=(E.picks||[]).slice(0,30).map(p=>`<div class="row t12" style="padding:4px 0;border-top:1px solid #f0e4d6"><b>${esc(p.n)}</b><span class="mu">${esc(p.c)}</span>${p.held?`<span class="vtag">${p.held}</span>`:''}${(p.themes||[]).map(t=>`<span class="vtag">${esc(t)}</span>`).join('')}<span class="ml">營收年增 ${p.yoy.map(v=>v+'%').join('→')}｜加速 ${p.acc} 點｜60 日 ${sg(p.r60)}%｜日均 ${p.val} 億</span></div>`).join('');
+ const hi=(E.held_in||[]).map(p=>`<div class="t12" style="padding:2px 0"><b>${esc(p.n)}</b>（${p.held}）營收加速${p.q===false?'，但<b style="color:var(--y)">財報品質未過</b>':(p.q?'，財報品質佳':'')}${p.heavy?`，<b style="color:var(--r)">擴產警示</b>`:''}</div>`).join('');
+ const wn=(E.warn||[]).map(w=>`<div class="t12" style="padding:2px 0"><b>${esc(w.n)}</b>（${w.tag}）非流動資產年增 ${w.nca_g}%</div>`).join('');
+ const rv=(E.review||[]).map(r=>`<tr><td>${esc(r.m)}</td><td>${r.n}</td><td>${sg(r.d20)}</td><td>${sg(r.d40)}</td><td>${sg(r.d60)}</td></tr>`).join('');
+ const m=(B.sim_main||{}).m||{},ew=(B.sim_ew||{}).m||{},r10=B.sim_rand10||{},L=B.r2L||{},q=B.r2q||{},lq=B.r2lq||{},O=B.r2O||{},hv=B.heavy||{};
+ return `<div data-fold="營收加速名單" data-meta="${E.n_main} 檔・${esc(E.month)} 營收"></div><div class="t12 mu" style="padding:6px 2px">回測通過的領先指標：營收加速＋財報品質佳（上市）</div>
+ <div class="card"><div class="row"><b>${esc(E.month)} 營收｜${E.n_main} 檔符合</b><span class="ml t12 mu">財報 ${esc(E.fq)}</span></div>
+ <div class="t12 mu">另有 ${E.n_lowq} 檔營收加速但財報品質未過、${E.n_heavy} 檔有擴產警示，已排除。依成交金額排序，排序不代表優先。</div>
+ ${pk||'<div class="t13 mu">本月沒有符合的公司。</div>'}${(E.picks||[]).length>30?`<div class="t12 mu">（只列成交最大的 30 檔）</div>`:''}
+ <div class="t12" style="margin-top:6px;color:var(--y)">勝率約 45%：10 檔裡約 5～6 檔會輸大盤，靠少數大漲股拉高平均。只能分散持有、當候選名單，買前仍要細讀財報。</div></div>
+ ${hi||wn?`<div class="card"><b>你的持股／觀察股</b>${hi}${wn?`<div class="t12" style="margin-top:6px"><b style="color:var(--r)">擴產警示</b>（非流動資產年增 ≥30% 且占資產 ≥40%）：</div>${wn}<div class="t12 mu">回測：這類公司季報公布後 60 天平均落後大盤 ${Math.abs(hv.avg||0)}%、勝率 ${hv.win||'—'}%（${hv.n||0} 筆，5 年每年都落後）。是平均現象，不是個股判決；要回頭看擴產有沒有訂單支撐、折舊會不會吃掉毛利。</div>`:''}</div>`:''}
+ <div class="card"><details class="fold"><summary><b>回測依據</b>（${esc(B.period||'')}）</summary>
+ <table style="width:100%;font-size:11px;margin-top:6px"><tr><th></th><th>40天贏同日平均</th><th>中位數</th><th>勝率</th><th>t</th><th>2022~23</th></tr>
+ <tr><td>全部股票（基準）</td><td>0</td><td>${(B.base||{}).med}%</td><td>${(B.base||{}).win}%</td><td>—</td><td>—</td></tr>
+ <tr><td>營收加速｜上市</td><td>${sg(L.avg)}%</td><td>${L.med}%</td><td>${L.win}%</td><td>${L.t}</td><td>${sg(L.y2223)}%</td></tr>
+ <tr><td>營收加速｜上櫃</td><td>${sg(O.avg)}%</td><td>${O.med}%</td><td>${O.win}%</td><td>${O.t}</td><td>${sg(O.y2223)}%</td></tr>
+ <tr><td>＋財報品質佳</td><td>${sg(q.avg)}%</td><td>${q.med}%</td><td>${q.win}%</td><td>${q.t}</td><td>${sg(q.y2223)}%</td></tr>
+ <tr><td>＋財報品質差</td><td>${sg(lq.avg)}%</td><td>${lq.med}%</td><td>${lq.win}%</td><td>${lq.t}</td><td>${sg(lq.y2223)}%</td></tr></table>
+ <div class="t12" style="margin-top:6px">每月換股模擬（含手續費、證交稅、滑價）：全部等權年化 <b>${m.cagr}%</b>、最大回撤 ${m.mdd}%；同期上市平均股票 ${ew.cagr}%、加權指數 ${m.ix_cagr}%（不含息）。隨機挑 10 檔：年化中位 ${r10.cagr_med}%（最差 5% 為 ${r10.cagr_p5}%）、回撤中位 ${r10.mdd_med}%、最多連輸大盤 ${r10.streak_max} 個月、贏加權指數機率 ${r10.beat_ix}%。</div>
+ <div class="t12 mu" style="margin-top:4px">上櫃回測未通過，所以名單只有上市。加權指數由台積電主導，這個方法主要是贏「平均股票」，不一定贏指數。過去有效不代表未來有效，先追蹤 3～6 個月。</div></details></div>
+ <div class="card"><b>訊號追蹤（自動對帳）</b><div class="t12 mu">每月 11 日後記下當月名單，之後 20／40／60 個交易日比對：名單平均報酬減掉同日所有合格股平均（%）。</div>
+ ${rv?`<table style="width:100%;font-size:11px;margin-top:6px"><tr><th>營收月</th><th>檔數</th><th>20天</th><th>40天</th><th>60天</th></tr>${rv}</table>`:'<div class="t12 mu" style="margin-top:4px">還沒有紀錄：12/11 起開始記第一筆。</div>'}</div>`}
 function themeBlock(T,D){if(!T||!(T.themes||[]).length)return '';
  const col={'加速流入':'#4E8B5F','持續流入':'#7FA87F','流入放緩':'#B9C59A','換手中':'#C9B27A','持平':'#BDB5AA','賣壓放大':'#C0614F','降溫':'#9AA5B1','資料不足':'#ddd'};
  const held={};(D.stocks||[]).concat(D.watch||[]).forEach(s=>held[s.code]=s.group==='watch'?'觀察':'持股');
