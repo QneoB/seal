@@ -414,24 +414,23 @@ function phaseCard(P,m,toSell,watch,core,nextEv){
  const acts=[];if(toSell.length)acts.push(`<b>${esc(toSell.map(s=>s.name).join('、'))}</b>：各賣一半（價位在下表）`);if(watch.length)acts.push(`<b>${esc(watch.map(s=>s.name).join('、'))}</b>：先不動，下次月營收再決定`);if(P.vix_go)acts.push(`<b style="color:var(--up)">VIX ${P.vix}≥30</b>：第 1 批可提前，只用 1/3 現金（買評分第一名）`);acts.push(`<b>核心 ${core.length} 檔</b>：不動${m.batch1||P.vix_go?'':'、不加碼'}`);
  const chg=P.changes&&P.changes.length?`<div style="background:#fff3d6;border-radius:10px;padding:6px 10px;margin-top:8px"><span class="k">跟 ${md2(P.since)} 比，有變化</span>${P.changes.map(c=>`<div class="t13">• ${esc(c)}</div>`).join('')}</div>`:`<div class="t12 mu" style="margin-top:6px">${P.since?'跟 '+md2(P.since)+' 比：沒有變化，照原計畫':'今天開始記錄，下次更新起會標出「跟上次比」的變化'}</div>`;
  const f=v=>v==null?'—':fmt(v);
- const lv=P.levels.map(l=>`<div style="display:grid;grid-template-columns:52px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px"><b>${esc(l.name)}</b><div>${l.up?`<div><span style="color:var(--up)">▲ ${f(l.up[0])}</span> ${esc(l.up[1])}</div>`:''}${l.dn?`<div><span style="color:var(--dn)">▼ ${f(l.dn[0])}</span> ${esc(l.dn[1])}</div>`:''}${l.dn2?`<div><span style="color:var(--dn)">▼ ${f(l.dn2[0])}</span> ${esc(l.dn2[1])}</div>`:''}</div></div>`).join('');
+ const L=P.ladder||[];const cl=P.close;const lad=L.map(x=>{const now=x.k==='now';const pct=now?'':((x.v/cl-1)*100);const c=x.k==='up'?'var(--up)':(x.k==='dn'?'var(--dn)':(now?col:'var(--mu)'));return `<div style="display:grid;grid-template-columns:14px 74px 1fr;gap:8px;align-items:center;padding:${now?'7px 0':'5px 0'}"><span style="width:14px;height:14px;border-radius:50%;background:${c};${now?'box-shadow:0 0 0 4px #fff,0 0 0 6px '+c:''}"></span><b style="font-size:${now?15:13}px;color:${now?c:'var(--ink)'}">${fmt(Math.round(x.v))}</b><div class="t12"><b>${esc(x.name)}</b>${now?'':`<span class="mu">（${pct>0?'+':''}${pct.toFixed(1)}%）</span>`}${x.do?`<div class="mu">${esc(x.do)}</div>`:''}</div></div>`}).join('');
+ const lv=P.levels.filter(l=>l.name!=='加權').map(l=>`<div style="display:grid;grid-template-columns:52px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12px"><b>${esc(l.name)}</b><div>${l.up?`<div><span style="color:var(--up)">▲ ${f(l.up[0])}</span> ${esc(l.up[1])}</div>`:''}${l.dn?`<div><span style="color:var(--dn)">▼ ${f(l.dn[0])}</span> ${esc(l.dn[1])}</div>`:''}${l.dn2?`<div><span style="color:var(--dn)">▼ ${f(l.dn2[0])}</span> ${esc(l.dn2[1])}</div>`:''}</div></div>`).join('');
  const ev=P.ev.map(e=>`<div class="t13" style="padding:3px 0"><b style="color:${e.sign>0?'var(--up)':(e.sign<0?'var(--dn)':'var(--mu)')}">${e.sign>0?'＋':(e.sign<0?'－':'○')} ${esc(e.k)}</b>　${esc(e.v)}</div>`).join('');
  const sc=P.scen.map(x=>`<div class="t13" style="padding:4px 0;border-bottom:1px dashed var(--line)"><b style="color:${x.k==='偏多'?'var(--up)':(x.k==='偏空'?'var(--dn)':'var(--y)')}">${x.k}</b>　${esc(x.t)}<div class="t12 mu">→ ${esc(x.do)}</div></div>`).join('');
  return `<div class="peach" style="box-shadow:0 6px 0 #e8c9a8">
  <div class="row"><span class="k">大盤階段・${md2(P.date)} 收盤 ${fmt(P.close)}</span></div>
  <div style="font-size:21px;font-weight:900;margin:4px 0 2px;line-height:1.3;color:${col}">${esc(P.title)}</div>
- ${(P.summary||[]).map(x=>`<div class="t13" style="margin:3px 0">・${esc(x)}</div>`).join('')}
- <div class="t13" style="font-weight:700;margin-top:4px">現在怎麼做：${esc(P.do)}</div>
- <div class="t12 mu">${esc(P.risk_line)}</div>
- <div style="background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:6px"><span class="k">這週要做的事（任一天 10 點後即可）</span>${acts.map(a=>`<div class="chk"><i></i><span>${a}</span></div>`).join('')}</div>
+ ${lad?`<div style="background:#fff;border-radius:14px;padding:8px 12px;margin-top:8px;position:relative"><span class="k">加權指數價位圖</span><div style="position:absolute;left:18px;top:30px;bottom:12px;border-left:2px dashed var(--line)"></div>${lad}</div>`:''}
+ ${(P.summary||[]).map(x=>`<div class="t13" style="margin:4px 0">・${esc(x)}</div>`).join('')}
+ <div style="background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:6px"><span class="k">現在怎麼做：${esc(P.do)}</span>${acts.map(a=>`<div class="chk"><i></i><span>${a}</span></div>`).join('')}</div>
  ${chg}
- ${P.breadth_line?`<div class="t13" style="margin:6px 0;padding:6px 8px;border-radius:8px;background:#f6efe6">${esc(P.breadth_line)}</div>`:''}
  <details class="fold"><summary><span>關鍵價位表</span><span class="fm">碰到才需要動作</span></summary><div class="fb">${lv}</div></details>
  <button class="evbtn" onclick="openStory(evidenceSlides(),0)">看證據（美股・外資・情緒・寬度・族群）›</button>
  <details style="margin-top:8px"><summary>為什麼這樣判斷 ▾</summary>
- ${P.stat_line?`<div class="t13">${esc(P.stat_line)}</div>`:''}
+ ${P.stat_line?`<div class="t13">${esc(P.stat_line)}</div><div class="t12 mu">${esc(P.risk_line)}</div>`:''}${P.breadth_line?`<div class="t13" style="margin-top:6px">${esc(P.breadth_line)}</div>`:''}
  <div class="k" style="margin-top:8px">證據（只能加減分，不推翻階段）</div>${ev}<div class="t12 mu">${esc(P.ev_line)}</div>
- <div class="k" style="margin-top:8px">接下來三種劇本</div>${sc}</details>
+ </details>
 </div>`}
 function usSlide(){const O=(window.X||{}).overnight;if(!O)return null;const p=v=>v==null?'—':(v>0?'+':'')+v+'%';
  return {t:'美股收盤＋隔夜',h:`<div class="peach" style="margin-top:10px"><div class="row"><span class="k">美股 ${md2(O.us_date)}</span><span class="ml">${tonePill(O.tone)}</span></div><div class="big">${esc(O.line)}</div></div>
