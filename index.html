@@ -337,7 +337,7 @@ function stockCard(s){
  d+=kv('法人 5 日',`外資 ${fmt(s.fi5)} 張、投信 ${fmt(s.it5)} 張<span class="mu">（5 年回測不顯著，僅參考）</span>`);
  d+=kv('股價',`${fmt(s.close)}｜月線 ${fmt(s.ma20)}｜季線 ${fmt(s.ma60)}（${s.vs60>0?'+':''}${s.vs60}%）`);
  if(s.bad&&s.bad.length)d+=`<div class="t12" style="margin-top:6px;color:var(--r)">偏壞：${s.bad.join('、')}</div>`;
- if(s.qwarn&&s.qwarn.length)d+=`<div class="t12" style="margin-top:4px;color:var(--y)">提醒（無歷史資料可回測，不影響動作）：${s.qwarn.map(x=>esc(x.split('：').slice(1).join('：'))).join('；')}</div>`;
+ if(s.qwarn&&s.qwarn.length)d+=`<div class="t12" style="margin-top:4px;color:var(--y)">提醒（不影響動作：無法回測，或回測不是賣訊）：${s.qwarn.map(x=>esc(x.split('：').slice(1).join('：'))).join('；')}</div>`;
  if(s.fq){const F=s.fq,p=v=>v==null?'—':(v>0?'+':'')+v.toFixed(0)+'%',cf=F.cf||{},dy=F.days||{};
   let t=`<b>完整財報（${F.season}，跟去年同季比）</b>：營收 ${p((F.yoy||{}).rev)}、營業利益 ${p((F.yoy||{}).op)}、淨利 ${p((F.yoy||{}).ni)}｜EPS ${F.eps??'—'}（去年 ${F.eps_ly??'—'}）`;
   if(cf.ocf!=null)t+=`<br>今年營業現金流 ${fmt(Math.round(cf.ocf/1e5))} 億${cf.capex!=null?`、資本支出 ${fmt(Math.round(-cf.capex/1e5))} 億`:''}${cf.dep!=null&&cf.dep_ly?`、折舊年增 ${p((cf.dep/cf.dep_ly-1)*100)}`:''}`;
@@ -365,7 +365,7 @@ function lk(q){const L=(window.X||{}).lookup,el=document.getElementById('lkr');i
  el.innerHTML=hits.map(([c,r])=>{const [n,t,f,te,cl,fb,my,qy,r2]=r;const bad=(fb?1:0)+(r2?1:0);
   return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><div class="row"><b>${esc(n)} ${c}</b><span class="mu t12">${cl}</span><span class="ml" style="font-size:20px;font-weight:900">${t}</span><span class="mu" style="font-size:11px">/100</span></div>
   <div class="t12">基本面 ${f}・技術 ${te}｜財報：${fb?'<b style="color:var(--r)">'+esc(fb)+'</b>':'沒有轉壞'}｜月營收：${my!=null?`年增 ${my}%（上季 ${qy}%）`:'—'}${r2?' <b style="color:var(--r)">明顯放慢</b>':''}</div>
-  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：5 年回測之後 60 天平均落後 3.2%</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px">跟持股同一套評分（5 年回測：前 20% 之後 60 天贏平均 3.6%）。只用公開彙總資料算，沒有逐份讀完整財報，買前仍要細讀財報、看未來規劃與客戶。</div>`}
+  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：5 年回測之後 60 天平均落後 3.2%</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px">跟持股同一套評分（5 年回測：前 20% 之後 60 天贏平均 3.6%）。你的持股與觀察股：用完整財報算，跟持股卡一致。其他股票：用公開彙總表估算，本期 EPS 準確；去年同季 EPS 在有配股的公司會有小誤差，所以「財報轉壞」採保守判斷、不會因誤差誤判。買前仍要細讀財報、看未來規劃與客戶。</div>`}
 function scoreCard(s,i){const sc=s.score;const r=(k,v,t)=>`<div style="display:grid;grid-template-columns:56px 1fr 28px;gap:8px;align-items:center;font-size:12px"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><b style="text-align:right">${v}</b></div>`;
  const note=s.near_cap?'接近單檔上限，只能小量':(s.light==='y'||s.light==='r'?(s.group==='core'?'財報有警訊，先不加碼：':'有偏壞項目：')+(s.bad||[]).filter(x=>!x.startsWith('抗跌度')).map(x=>x.split('：')[1]).join('；'):(sc.tech>=60?'財報強、股價趨勢向上':'財報強，但股價趨勢偏弱'+(s.group==='core'?'，留到後面批次':'')));
  return `<div class="card"><div class="row"><b class="mu">${'①②③④⑤⑥'[i]||''}</b><b style="font-size:15px">${s.name}</b><span class="ml" style="font-size:22px;font-weight:900">${sc.total}</span><span class="mu" style="font-size:11px">/100</span></div>
@@ -533,7 +533,7 @@ function holdPage(X,D){const H=X&&X.hold;if(!H)return '<div class="sec"><div cla
  <div class="t12" style="margin-top:6px">● 核心 ${a.n_core} 檔 ${a.core}%　● 衛星 ${a.n_sat} 檔 ${a.sat}%　● 預備現金 ${a.cash}%</div>
  <div class="t13" style="margin-top:8px">你選擇的是<b>幾乎全部續抱</b>：衛星只占 ${a.sat}%，季線規則能擋的跌幅有限。保護主要靠<b>核心股的基本面出場條件</b>（在小海豹們每張卡片）和那 ${a.cash}% 現金。</div></div>
  <div class="card"><b>衛星：財報 × 月營收 × 大盤連動</b>
- ${kv('賣出','財報（EPS、毛利率退步）＋月營收（明顯放慢、年增掉到 30% 以下）<b>兩項都偏壞</b>才賣：一半先賣、一半掛在自己的月線，跌破 20 日低全出')}
+ ${kv('賣出','財報（EPS 低於去年同季、且營業利益沒成長 10%）＋月營收（明顯放慢、年增掉到 30% 以下）<b>兩項都偏壞</b>才賣：一半先賣、一半掛在自己的月線，跌破 20 日低全出')}
  ${kv('買回',`大盤站回季線 +2%（${fmt(m.q2)}），且該檔站上月線、多頭排列<span class="mu">（大盤條件 5 年回測過；個股條件是②，法人買超 5 年不顯著已拿掉）</span>`)}
  ${kv('為何一半','V 型反彈時掛單較好，一路跌時直接賣較好；各一半，兩種情況都不會錯很大')}
  <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:8px"><div class="stat"><span class="k">${md2(m.date)} 收盤 vs 季線</span><b style="color:${rg&&rg.vs60<0?'var(--dn)':'var(--up)'}">${rg?(rg.vs60>0?'+':'')+rg.vs60+'%':'—'}</b></div><div class="stat"><span class="k">站回需要</span><b>${fmt(m.q2)}</b></div></div></div>
