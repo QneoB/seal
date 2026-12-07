@@ -494,7 +494,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
  <details class="fold" style="margin-top:4px"><summary class="t12">回測依據（5 年，上市股）</summary><div class="t12" style="padding:4px 2px;line-height:1.7">
   ・首選之後 40 天贏大盤 5.7%（60 天 7.7%）；出場組只贏 1.5%<br>
   ・站上月線才買 +8.3%；月線下就買 +4.1%<br>
-  ・抱 5～10 天跟隨機差不多，20 天後才明顯<br>・扣交易成本（0.585%／筆）後：每筆平均贏等權大盤 7.7%；2022～2024 +5.3%、2025～2026 +10.3%，兩段都成立<br>
+  ・抱 5～10 天跟隨機差不多，20 天後才明顯<br>・扣交易成本（0.585%／筆）後：每筆平均贏等權大盤 7.7%；2022～2024 +5.3%、2025～2026 +10.3%，兩段方向一致（規則是看過全期後定的，不算真正樣本外；12/7 起凍結規則，用之後的實際訊號驗證）<br>・不是只靠 AI 行情：只看非電子股 +8.7%、電子股 +7.4%；成本提高到 1.5%／筆仍 +6.8%<br>
   ・掉到續抱就賣：少賺約一半；掉到出場才賣最好<br>
   ・停損 −10%～−20%：平均少賺 2～5 個百分點，只降低最慘一筆<br>・分散：1 檔最差 10% 情況 −21%，5 檔 −11%，8 檔 −9%<br>・已漲 1 倍分兩批：報酬和風險等比例縮小，等於只是買少一點，沒有好處<br>・上櫃用同方法：首選組 +2.8%、t 1.2，不成立，所以只列上市</div></details>
  ${pk||'<div class="t13 mu">本月沒有符合的公司。</div>'}
@@ -545,6 +545,7 @@ function holdPage(X,D){const H=X&&X.hold;if(!H)return '<div class="sec"><div cla
   return `<div class="card riskline"><b>組合風險</b>
   <div class="grid3" style="grid-template-columns:1fr 1fr;margin:6px 0"><div class="stat"><span class="k">大盤再跌 10%</span><b style="color:var(--dn)">約 −${S.port_drop}%</b></div><div class="stat"><span class="k">台積電 20 天跌 ≥10%（過去 ${S.bt?S.bt.ts_n:'—'} 次）</span><b style="color:var(--dn)">${S.bt?'平均 '+S.bt.ts_avg+'%':'—'}</b></div></div>
   <div class="t13">前 3 檔占整體風險 <b>${S.top3_risk}%</b>；<b>${S.ai_pct}%</b> 的資金跟台積電同漲同跌（相關係數 ≥0.5）：幾乎沒有能在電子股下跌時抵銷的部位。</div>
+  ${(S.ai_pct>=70||S.top3_risk>=60)?`<div class="t12" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#f6e0da;color:var(--r)"><b>集中度警示</b>：${S.ai_pct>=70?S.ai_pct+'% 資金跟台積電同漲同跌':''}${S.ai_pct>=70&&S.top3_risk>=60?'、':''}${S.top3_risk>=60?'前 3 檔占風險 '+S.top3_risk+'%':''}。新資金優先挑非電子的首選股（5 年回測非電子股 +8.7%，不會犧牲報酬）；核心股不加碼。</div>`:''}
   <table class="tb" style="margin-top:6px"><tr><th>持股</th><th>占資金</th><th>占風險</th><th>跟台積電連動</th></tr>${rows}</table>
   <div class="t12 mu" style="margin-top:4px">占風險＝占資金 × 大盤跌時跟跌倍數；⚠️＝擴產警示。${S.bt?`①5 年回測（用你現在的比例）：大盤 20 天跌 ≥6% 共 ${S.bt.mkt_n} 次，左邊推估平均只差 ${S.bt.mkt_mae} 點、${S.bt.mkt_deeper} 次實際比推估深；台積電大跌時最慘 ${S.bt.ts_worst}%，跟台積電的連動倍數推估會嚴重低估（台積電大跌時大盤常跟著崩），所以右邊只給實際結果。${S.bt.stale?'<b style="color:var(--y)">持股比例已變動超過 3 點，回測要重跑。</b>':''}`:''}單檔上限 ${S.cap}%${S.near_cap.length?`：<b style="color:var(--y)">${esc(S.near_cap.join('、'))} 接近</b>`:''}。現金 ${S.cash}% 不受影響。</div></div>`})():''}
  <div class="card"><b>我的資金分配</b><div class="t12 mu">占總資金比例・只顯示比例，不顯示金額</div>
@@ -606,7 +607,7 @@ async function main(){
  const st=(ok,txt)=>`<b style="color:${ok?'var(--g)':'var(--mu)'};font-size:12px">${ok?'✅ 可以':txt}</b>`;
  const srow=(n,name,cond,stt)=>`<div style="display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px"><b>${n}</b><div><b>${name}</b><div class="mu" style="font-size:11px">${cond}</div></div>${stt}</div>`;
  const VX=X&&X.phase?X.phase.vix:null;
- $('#score').innerHTML=`<div class="sec"><div class="peach"><div class="k">白話結論</div><div class="big">${rkBuy[0]?(m.batch3?'大盤已站回季線 +2%：剩下的現金可以投入，先買 '+rkBuy[0].name:'有現金就先投 1/3（先買 '+rkBuy[0].name+'），剩下 2/3 等大盤站回 '+fmt(m.q2)):'核心股目前都有財報警訊，新資金改從營收加速名單首選組挑'}</div><div class="t13">新資金也可以從營收加速名單的首選組挑（站上月線、分散 5～8 檔）。</div></div>
+ $('#score').innerHTML=`<div class="sec"><div class="peach"><div class="k">白話結論</div><div class="big">${rkBuy[0]?(m.batch3?'大盤已站回季線 +2%：剩下的現金可以投入，先買 '+rkBuy[0].name:'有現金就先投 1/3（先買 '+rkBuy[0].name+'），剩下 2/3 等大盤站回 '+fmt(m.q2)):'核心股目前都有財報警訊，新資金改從營收加速名單首選組挑'}</div><div class="t13">新資金也可以從營收加速名單的首選組挑（站上月線、分散 5～8 檔）。現金也是風險緩衝：要不要固定留一部分不投入，由你決定。</div></div>
  <div class="card"><b style="font-size:14px">現金分 2 步</b>
  ${srow('第 1 步','先投 1/3','有現金就可以做，不用等訊號',st(true,''))}
  ${srow('第 2 步','剩下 2/3','大盤收盤站回 '+fmt(m.q2)+'（季線 +2%）',st(m.batch3,'差 '+m.gap_q2_pct+'%'))}
