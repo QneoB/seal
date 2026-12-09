@@ -427,7 +427,7 @@ function radarBody(R){if(!R)return '<div class="card t12 mu">還沒有雷達資�
  <div class="t12 mu" style="text-align:center">價量、法人：證交所；月營收：公開資訊觀測站。觀察名單不是買進建議。</div>`}
 function aiHealthCard(A){if(!A||!A.items)return '';
  const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)'},W={g:'正常',y:'留意',r:'警訊'};
- const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${esc(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}<div class="t12 mu">${esc(i.why)}</div></li>`).join('');
+ const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${esc(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}<div class="t12 mu">${esc(i.why)}</div></li>`).join('');
  return `<div class="card" style="margin-top:10px"><div class="row"><b>AI 行情健康度</b><span class="ml" style="color:${C[A.tone]};font-weight:800">${esc(A.label)}</span></div>
  <div class="t12 mu">判斷這波下跌是「股價修正」還是「AI 需求轉弱」的檢查點</div><ul class="pts t13">${rows}</ul>
  <div class="t12 mu" style="margin-top:4px">觀察指標，沒有回測，不影響買賣規則。最重要的警訊是法人共識開始下修。</div></div>`}
