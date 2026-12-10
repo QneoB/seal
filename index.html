@@ -586,10 +586,10 @@ function trendCard(T){if(!T||!T.groups)return '';
  return `<div class="card"><div class="row"><b>主流趨勢雷達</b><span class="ml t12 mu">判斷日 ${md2(T.date)}・每月 15 日後更新</span></div>
  <div class="lead t13" style="margin-top:4px">${hot.length?'剛進入主升段：'+esc(hot.map(g=>g.ind).join('、')):'這個月沒有新進入主升段的產業'}</div>
  ${ORD.map(k=>(G[k]||[]).length?`<details class="fold" ${k===ORD[0]?'open':''}><summary class="t12"><b>${k}</b>（${G[k].length}）</summary><div class="t12 mu">${DESC[k]}；${bt(k)}</div>${G[k].map(row).join('')}</details>`:'').join('')}
- <ul class="pts t12"><li><b>怎麼用</b>：看主流在哪個產業、名單股是不是在主流裡；<b>不是買賣規則</b>，個股仍照營收加速名單規則</li>
+ <ul class="pts t12"><li><b>怎麼用</b>：只看主流在哪個產業；<b>不是買賣規則</b>，個股照營收加速名單規則</li><li>名單股在不在主流裡沒有差：名單全部 120 天贏全市場 +7.0%，名單裡屬於「主升段（剛進入）」的 +6.2%（2014～2026 上市，145 個月）→ 重疊不算加分</li>
  <li>差距不大：主升段（剛進入）120 天平均只多 1.4%，其他產業 −2.2%；用來排除冷門產業比追熱門有用（推論）</li>
  <li>「起漲前」（營收先變好、股價還沒動）長期回測 120 天反而輸 ${_sg(((T.bt['起漲前']||{}).x120||{}).avg,2)}% → 不顯示；台股是股價先確認</li>
- <li>定義：營收加速＝近 3 月年增平均比前 3 月高 10 點以上（跟回測一致）；股價位置＝過去 120 個交易日產業平均贏全市場；產業至少 8 家</li></ul>
+ <li>上櫃也測過（2013～2026）：上櫃「主升段（剛進入）」120 天只贏 +0.6%；上市＋上櫃合併後 +1.2%，比只看上市（+1.4%）差 → 雷達只用上市</li><li>定義：營收加速＝近 3 月年增平均比前 3 月高 10 點以上（跟回測一致）；股價位置＝過去 120 個交易日產業平均贏全市場；產業至少 8 家</li></ul>
  <div class="t12 mu">產業用目前官方產業別（只含上市）；網頁用收盤價、未含息，跟回測程式比對 2026/11 分組：主升段 4 個全同、末升段 7／8 同</div></div>`}
 function chCard(C){if(!C)return '';const extra=(typeof mpDiff==='function')?mpDiff():[];const items=(C.items||[]).concat(extra);
  const ORD=['持股','我的小海豹','大盤','名單','趨勢雷達','觀察指標'];const dot=t=>`<i class="dot ${t==='r'?'r':(t==='g'?'g':'y')}"></i>`;
