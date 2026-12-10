@@ -312,7 +312,7 @@ async function decryptFile(name,pw){
 }
 let tries=0,waitUntil=0;
 async function decryptBundle(pw){
- // 先試版主專用檔（含持股）：只有版主的密碼解得開；訂閱者的密碼或沒有這個檔都會略過
+ // 先試大君專用檔（含持股）：只有大君的密碼解得開；訂閱者的密碼或沒有這個檔都會略過
  try{const me=await decryptFile('data_me.enc.json',pw);if(me){me.__owner=true;return me}}catch(e){if(e.message==='net')throw e}
  // 再試公開檔（大盤、名單，不含持股）
  return await decryptFile('data.enc.json',pw);
@@ -380,7 +380,7 @@ function stockCard(s){
 }
 // ===== 我的小海豹（分享版使用者自己的持股，只存在這支手機的瀏覽器，不上傳）2026-12-10 =====
 const MPK='seal_mypf_v1';
-// 2026-12-10：訂閱者沒有版主持股 → 財報營收、法說會改用自己的「我的小海豹」
+// 2026-12-10：訂閱者沒有大君持股 → 財報營收、法說會改用自己的「我的小海豹」
 function OWN_MODE(){return !!(window.BUNDLE_OWNER)}
 function storyOwn(){return ((window.D||{}).stocks||[]).length>0}
 function storyS(){const D=window.D||{};if(storyOwn())return D.stocks;const X=window.X||{},L=(X.lookup||{}).rows||{},U=(X.uni||{}).rows||{};
@@ -447,7 +447,7 @@ function mpRisk(a){const H=a.filter(x=>x.g!=='watch'&&x.p!=null);if(!H.length)re
  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><b>我的組合風險</b>
  <div class="mgrid c3"><div><span class="k">已投入</span><b>${Math.round(inv)}%</b><br><span class="s">現金 ${Math.max(0,Math.round(100-inv))}%</span></div><div><span class="k">大盤再跌 10%</span><b style="color:var(--dn)">約 −${drop.toFixed(1)}%</b></div><div><span class="k">前 3 檔占風險</span><b>${top3}%</b></div></div>
  <div class="t12">${Math.round(ai)}% 的資金跟台積電同漲同跌（相關係數 ≥0.5）${rk.length?`；最拖累：${rk.slice(0,2).map(r=>esc(name(r.x.c))).join('、')}`:''}${inv>100?'<br><b style="color:var(--r)">比例加起來超過 100%，請檢查</b>':''}<br>產業分布：${ISs.slice(0,4).map(([k,v])=>esc(k)+' '+Math.round(v)+'%').join('、')}</div>
- <div class="t12 mu">用過去 120 天「大盤跌時跟跌幾倍」推估，跟版主的組合用同一套算法；台積電單獨大跌時，用倍數推估會低估${miss.length?`；${miss.length} 檔資料不足沒算進去`:''}</div></div>`}
+ <div class="t12 mu">用過去 120 天「加權指數跌時跟跌幾倍」推估（上櫃股也一樣用加權指數算，因為情境是「大盤跌 10%」），跟大君的組合用同一套算法；台積電單獨大跌時，用倍數推估會低估${miss.length?`；${miss.length} 檔資料不足沒算進去`:''}</div></div>`}
 // 2026-12-10 小海豹備份碼：清單編成一串文字，換手機貼上就能還原（不上傳、不需要帳號）
 function _ck(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return h.toString(36).padStart(2,'0')}
 function mpEncode(a){const G={sat:'s',core:'c',watch:'w'};const body=a.map(x=>[x.c,G[x.g]||'s',x.fl?1:'',x.p!=null?x.p:'',x.ex?(x.ex.gm!=null?x.ex.gm:'')+'/'+(x.ex.rn?1:''):''].join(',')).join(';');
@@ -603,7 +603,7 @@ function mpDiff(){if(storyOwn())return [];const a=mpLoad();if(!a.length)return [
  if(!st.cur||st.cur.date!==d)st={prev:st.cur||null,cur:{date:d,v:now}};else st.cur.v=now;
  try{localStorage.setItem('seal_mp_hist',JSON.stringify(st))}catch(e){}
  const P=(st.prev||{}).v||{},L=((window.X||{}).lookup||{}).rows||{};
- return a.filter(x=>P[x.c]&&now[x.c]&&P[x.c]!==now[x.c]).map(x=>({cat:'我的小海豹',what:`${(L[x.c]||[x.c])[0]}：${P[x.c]} → ${now[x.c]}`,why:'用跟版主同一套規則重新判斷（財報＋月營收、名單分組、你設的出場條件）',tone:/賣/.test(now[x.c])?'r':(now[x.c]==='續抱'||now[x.c]==='沒轉壞'?'g':'y')}))}
+ return a.filter(x=>P[x.c]&&now[x.c]&&P[x.c]!==now[x.c]).map(x=>({cat:'我的小海豹',what:`${(L[x.c]||[x.c])[0]}：${P[x.c]} → ${now[x.c]}`,why:'用跟大君同一套規則重新判斷（財報＋月營收、名單分組、你設的出場條件）',tone:/賣/.test(now[x.c])?'r':(now[x.c]==='續抱'||now[x.c]==='沒轉壞'?'g':'y')}))}
 function aiHealthCard(A){if(!A||!A.items)return '';
  const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)'},W={g:'正常',y:'留意',r:'警訊'};
  const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${esc(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}<div class="t12 mu">${esc(i.why)}</div></li>`).join('');
@@ -674,13 +674,15 @@ function valDetail(s){const V=(((window.X||{}).valuation)||{}).by||{};const v=V[
  <div class="t12" style="margin-top:4px">現價 ${fmt(v.price)} → <b>${v.pos}</b>｜目前${v.method} ${v.now}（區間 ${v.band.join('／')}）${v.fwd_fair?`<br>用明年預估 EPS 算的合理價約 ${fmt(v.fwd_fair)}`:''}</div>
  ${v.reliable?'':`<div class="t12" style="color:var(--y)">⚠️ 參考性低：${esc(v.why_low.join('；'))}</div>`}<div class="t12 mu">只當參考，不是買賣訊號（未回測）。資料：證交所。</div></div>`}
 
+function tierTg(el){const b=el.nextElementSibling;if(!b)return;const on=b.style.display==='none';b.style.display=on?'block':'none';const l=el.querySelector('.tg-l');if(l)l.textContent=on?'收合 ▴':'展開名單 ▾'}
 function earlyBlock(E,D){if(!E||!E.picks)return '';
  const sg=v=>v==null?'—':(v>0?'+':'')+v;const B=E.bt||{};const ym=d=>d?d.slice(0,4)+'/'+d.slice(4,6):'';
  const TL={1:['首選','g'],2:['續抱','y'],3:['出場','r']};const PL=t=>`<span class="tier ${TL[t][1]}"><i></i>${TL[t][0]}</span>`;const P=E.picks||[];
  const row=(p,k)=>`<div style="padding:6px 0;border-top:1px solid #f0e4d6"><div class="row t12"><b class="mu" style="width:22px">${k+1}</b>${p.held?'<span title="'+esc(p.held)+'" style="font-size:16px;margin-right:2px">🦭</span>':''}<b>${esc(p.n)}</b><span class="mu">${esc(p.c)}</span>${p.held?`<span class="vtag">${p.held}</span>`:''}${(p.themes||[]).map(t=>`<span class="vtag">${esc(t)}</span>`).join('')}${p.tier===1&&p.ma20?(p.close>=p.ma20?`<span class="vtag" style="color:var(--g)">站上月線 ${p.ma20}：可買</span>`:`<span class="vtag" style="color:var(--y)">等站回月線 ${p.ma20}</span>`):''}</div><div class="mgrid c4"><div class="w"><span class="k">月營收年增（近 3 個月，舊→新）</span><b>${p.yoy.map(v=>v+'%').join(' → ')}</b>${p.yoy[p.yoy.length-1]<20?' <span class="s" style="color:var(--r)">最新月年增不到 20%</span>':''}</div><div><span class="k">加速</span><b>+${p.acc} 點</b><br><span class="s">近 3 月平均 ${Math.round(p.yoy.reduce((a,b)=>a+b,0)/p.yoy.length)}%，前 3 月 ${Math.round(p.yoy.reduce((a,b)=>a+b,0)/p.yoy.length-p.acc)}%</span></div><div><span class="k">60 日</span><b>${sg(p.r60)}%</b></div><div><span class="k">評分</span><b>${p.score??'—'}</b></div><div><span class="k">日均成交</span><b>${p.val} 億</b></div></div></div>`;
  const rng=t=>{const ix=P.map((p,k)=>p.tier===t?k:-1).filter(k=>k>=0);return ix.length?[ix[0]+1,ix[ix.length-1]+1]:null};
  const grp=(t,desc,open)=>{const r=rng(t);if(!r)return '';const body=P.map((p,k)=>p.tier===t?row(p,k):'').join('');const head=`${PL(t)} <b>第 ${r[0]}～${r[1]} 名</b>（${r[1]-r[0]+1} 檔）<span class="t12 mu">　${desc}</span>`;
-  return open?`<div style="margin-top:8px">${head}${body}</div>`:`<details style="margin-top:8px"><summary>${head}</summary>${body}</details>`};
+  // 12/10：原本用 details 展開，手機上常點不開 → 改成整列大按鈕，點一下展開／收合
+  return open?`<div style="margin-top:8px">${head}${body}</div>`:`<div style="margin-top:8px"><div role="button" onclick="tierTg(this)" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none">${head}<b class="ml tg-l" style="color:var(--g);white-space:nowrap">展開名單 ▾</b></div><div class="tg-b" style="display:none">${body}</div></div>`};
  const pk=P.length&&P[0].tier?grp(1,'買進從這裡挑',true)+grp(2,'持有中繼續抱，不新買',false)+grp(3,'持有中掉到這裡就賣',false):P.slice(0,30).map(row).join('');
  const hi=(E.held_in||[]).map(p=>`<div class="t12" style="padding:2px 0"><b>${esc(p.n)}</b>（${p.held}）營收加速${p.q===false?'，但<b style="color:var(--y)">財報品質未過</b>':(p.q?'，財報品質佳':'')}${p.heavy?`，<b style="color:var(--r)">擴產警示</b>`:''}</div>`).join('');
  const wn=(E.warn||[]).map(w=>`<div class="t12" style="padding:2px 0"><b>${esc(w.n)}</b>（${w.tag}）非流動資產年增 ${w.nca_g}%</div>`).join('');
@@ -795,7 +797,7 @@ ${a?` <div class="card"><b>我的資金分配</b><div class="t12 mu">占總資�
  <div class="t12 mu" style="text-align:center;padding:4px 0 8px">回測為約 5 年（2022 起）指數日線的真實計算。</div></div>`}
 function sealLogout(){try{localStorage.removeItem('seal_pw')}catch(e){};location.reload()}
 async function main(){
- {const ml=document.getElementById('modeLbl');if(ml)ml.textContent=((typeof BUNDLE!=='undefined'&&BUNDLE&&BUNDLE.__owner)?'版主模式':'訂閱者模式')+'・換密碼'}
+ {const ml=document.getElementById('modeLbl');if(ml)ml.textContent=((typeof BUNDLE!=='undefined'&&BUNDLE&&BUNDLE.__owner)?'大君模式':'訂閱者模式')+'・換密碼'}
  const D=await getJSON('seal_data.json');const MD=await getJSON('market_data.json');const X=await getJSON('seal_extra.json');window.X=X;window.D=D;
  if(!D){$('#home').innerHTML='<div class="sec"><div class="warn">資料暫時讀不到，請稍後再開</div></div>';return}
 
