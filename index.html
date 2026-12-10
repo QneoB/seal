@@ -457,7 +457,7 @@ function mpRisk(a){const H=a.filter(x=>x.g!=='watch'&&x.p!=null);if(!H.length)re
  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><b>我的組合風險</b>
  <div class="mgrid c3"><div><span class="k">已投入</span><b>${Math.round(inv)}%</b><br><span class="s">現金 ${Math.max(0,Math.round(100-inv))}%</span></div><div><span class="k">大盤再跌 10%</span><b style="color:var(--dn)">約 −${drop.toFixed(1)}%</b></div><div><span class="k">前 3 檔占風險</span><b>${top3}%</b></div></div>
  <div class="t12">${Math.round(ai)}% 的資金跟台積電同漲同跌（相關係數 ≥0.5）${rk.length?`；最拖累：${rk.slice(0,2).map(r=>esc(name(r.x.c))).join('、')}`:''}${inv>100?'<br><b style="color:var(--r)">比例加起來超過 100%，請檢查</b>':''}<br>產業分布：${ISs.slice(0,4).map(([k,v])=>esc(k)+' '+Math.round(v)+'%').join('、')}</div>
- <div class="t12 mu">用過去 120 天「加權指數跌時跟跌幾倍」推估（上櫃股也一樣用加權指數算，因為情境是「大盤跌 10%」），跟大君的組合用同一套算法；台積電單獨大跌時，用倍數推估會低估${miss.length?`；${miss.length} 檔資料不足沒算進去`:''}</div></div>`}
+ <div class="t12 mu"><div class="lead">怎麼算</div><ul class="pts"><li>用過去 120 天「加權指數跌時跟跌幾倍」推估，跟大君的組合同一套算法</li><li>上櫃股也用加權指數算（情境是「大盤跌 10%」）</li><li>台積電單獨大跌時，倍數推估會偏淺</li>${miss.length?`<li>${miss.length} 檔資料不足沒算進去</li>`:''}</ul></div></div>`}
 // 2026-12-10 小海豹備份碼：清單編成一串文字，換手機貼上就能還原（不上傳、不需要帳號）
 function _ck(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return h.toString(36).padStart(2,'0')}
 function mpEncode(a){const G={sat:'s',core:'c',watch:'w'};const body=a.map(x=>[x.c,G[x.g]||'s',x.fl?1:'',x.p!=null?x.p:'',x.ex?(x.ex.gm!=null?x.ex.gm:'')+'/'+(x.ex.rn?1:''):''].join(',')).join(';');
@@ -616,10 +616,10 @@ function mpDiff(){if(storyOwn())return [];const a=mpLoad();if(!a.length)return [
  return a.filter(x=>P[x.c]&&now[x.c]&&P[x.c]!==now[x.c]).map(x=>({cat:'我的小海豹',what:`${(L[x.c]||[x.c])[0]}：${P[x.c]} → ${now[x.c]}`,why:'用跟大君同一套規則重新判斷（財報＋月營收、名單分組、你設的出場條件）',tone:/賣/.test(now[x.c])?'r':(now[x.c]==='續抱'||now[x.c]==='沒轉壞'?'g':'y')}))}
 function aiHealthCard(A){if(!A||!A.items)return '';
  const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)',n:'#b9ab9c'},W={g:'正常',y:'留意',r:'警訊',n:'只顯示、不亮燈'};
- const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${tx(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}${i.con?`<div class="t12"><b>${esc(i.con)}</b></div>`:''}<div class="t12 mu">${tx(i.why)}</div></li>`).join('');
+ const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${tx(i.v)}${(i.pts||[]).length?`<ul class="pts t12">${i.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}${i.con?`<div class="t12"><b>${esc(i.con)}</b></div>`:''}<div class="t12 mu">${tx(i.why)}</div></li>`).join('');
  return `<div class="card" style="margin-top:10px"><div class="row"><b>AI 行情健康度</b><span class="ml" style="color:${C[A.tone]};font-weight:800">${esc(A.label)}</span></div>
  <div class="t12 mu">判斷這波下跌是「股價修正」還是「AI 需求轉弱」的檢查點</div><ul class="pts t13">${rows}</ul>
- <div class="t12 mu" style="margin-top:4px">不影響買賣規則。2 年期公債殖利率有回測（主要來自 2022，參考）；雲端資本支出回測不支持當警訊，只顯示；其他是觀察指標、沒有回測。</div></div>`}
+ <div class="t12 mu" style="margin-top:4px">不影響買賣規則。2 年期公債殖利率有回測（主要來自 2022，參考）；雲端資本支出回測不支持當警訊，只顯示；其他（含輝達客戶結構）是觀察指標、沒有回測。</div></div>`}
 function phaseCard(P,m,toSell,watch,core,nextEv){
  const V=P.view||null;
  const col={bull:'var(--up)',edge:'var(--y)',rebound:'#c9701a',falling:'var(--dn)'}[P.phase]||'var(--ink)';
@@ -629,13 +629,17 @@ function phaseCard(P,m,toSell,watch,core,nextEv){
  // 依據
  let why='';
  if(V&&V.r60_med!=null){const F=V.flows,B=V.base||{};const long=String(V.conf||'').startsWith('樣本足夠（');
+  // 12/11 使用者：數據要有，但要好讀、一眼看懂 → 每點一句結論＋關鍵數字，細節收摺疊
+  const FX=(window.X||{}).foreign||{},ID=FX.inst_d,yi=v=>(v>0?'+':'')+fmt(v)+' 億',E=V.eps||[];
+  const up=E.filter(e=>e.r60>0).length,dn=E.filter(e=>e.r60<=0),deep=E.filter(e=>e.dd<=-10),recDn=dn.filter(e=>e.from>='2022');
+  const cell=e=>`<div><span class="k">${ym(e.from)}</span><b style="color:${e.r60>0?'var(--up)':'var(--dn)'}">${sg(e.r60)}%</b>${e.dd<=-10?`<br><span class="s">途中 ${e.dd}%</span>`:''}</div>`;
   why=`<ul class="pts t13">
-  <li><b>現在</b>：${esc((P.title||'').split('：').slice(1).join('：')||P.title)}；只有 ${V.breadth}% 的股票站上季線</li>
-  ${F?`<li><b>法人</b>：近 10 日外資${F.f_yi<0?'賣超':'買超'} ${fmt(Math.abs(F.f_yi))} 億（${{賣:'大賣',中:'不大',買:'大買'}[F.f_b]}）、投信${F.t_yi<0?'賣超':'買超'} ${fmt(Math.abs(F.t_yi))} 億（${{賣:'大賣',中:'不大',買:'大買'}[F.t_b]}）${(()=>{const FX=(window.X||{}).foreign;if(!FX)return '';const fu=(FX.sigs||[]).find(s=>s.k==='台指期外資');return `<div class="t12">${esc((FX.line||'').split('；')[0])}${fu?((FX.line||'').includes('台指期')?`（台指期${esc(String(fu.sub||'').replace('較前日','較前日 '))}）`:`；台指期外資淨部位 ${esc(String(fu.v).replace('淨部位 ',''))}（${esc(fu.sub||'')}）`):''}${FX.inst?`<br>${esc(FX.inst)}`:''}</div>`})()}</li>`:''}
-  <li><b>3 個月後</b>：${long?`過去「${esc(V.state)}」的日子，中位數 ${sg(V.st_r60_med)}%，上漲機率 ${V.st_up60}%`:`過去「${esc(V.state)}」${V.n_ep} 段行情，${V.up_ep} 段上漲；中位數 ${sg(V.st_r60_med)}%`}<span class="mu">（平常 ${sg(B.r60_med)}%）</span></li>${V.recent?`<li><b>近 5 年（${V.recent.from}～${V.recent.to}）</b>：同樣狀況 3 個月後中位數 ${sg(V.recent.r60_med)}%、上漲 ${V.recent.up60}%（${esc(V.recent.mid)}，${V.recent.mid===V.mid?'跟長期一致':'<b style="color:var(--y)">跟長期不同</b>'}）</li>`:''}
-  <li><b>1 個月內</b>：中位數 ${sg(V.r20_med)}%；途中平均回檔 ${V.dd_avg}%、最慘一成 ${V.dd_p10}%${!long&&V.worst?`；各段中途最深 <b style="color:var(--dn)">${V.worst}%</b>`:''}<span class="mu">（平常 ${B.dd_avg}%／${B.dd_p10}%）</span><div class="t12 mu">用「${esc(V.group)}」的 ${V.grp_n} 天計算（共 ${V.grp_ep} 段${V.n_ep&&V.n_ep!==V.grp_ep&&V.group===V.state?`，其中連續 5 天以上的主要行情 ${V.n_ep} 段`:''}），法人買賣超主要影響短期</div></li>
-  ${!long&&(V.eps||[]).length?(()=>{const E=V.eps,up=E.filter(e=>e.r60>0),dn=E.filter(e=>e.r60<=0),deep=E.filter(e=>e.dd<=-10),deepUp=deep.filter(e=>e.r60>0),rec=E.filter(e=>e.from>='2022'),recDn=rec.filter(e=>e.r60<=0);const cell=e=>`<div><span class="k">${ym(e.from)}</span><b style="color:${e.r60>0?'var(--up)':'var(--dn)'}">${sg(e.r60)}%</b>${e.dd<=-10?`<br><span class="s">途中 ${e.dd}%</span>`:''}</div>`;return `<li><b>每一段怎麼走</b>：${E.length} 段裡 ${up.length} 段 3 個月後上漲<ul class="pts"><li>下跌的 ${dn.length} 段：${dn.map(e=>ym(e.from)+' '+sg(e.r60)+'%').join('、')}${recDn.length?`（${recDn.length} 段在 2022 年後，近年較弱）`:''}</li>${deep.length?`<li>途中再跌超過 10% 有 ${deep.length} 段（最深 ${Math.min(...deep.map(e=>e.dd))}%），其中 ${deepUp.length} 段 3 個月後已漲回 → 先投 1/3、剩下 2/3 等站回季線的理由</li>`:''}</ul><details class="fold"><summary class="t12">各段明細（${E.length} 段）</summary><div class="mgrid c4" style="margin-top:4px">${E.map(cell).join('')}</div></details></li>`})():''}
-  </ul><div class="t12" style="margin-top:4px;color:#b07a1a">${esc(V.conf)}｜${esc(V.period_txt||'5 年回測（2022～2026），不是預測')}</div>`}
+  <li><b>現在</b>：${esc((P.title||'').split('：').slice(1).join('：')||P.title)}；${V.breadth}% 股票站上季線</li>
+  ${F?`<li><b>法人</b>：外資近 10 日${F.f_yi<0?'賣':'買'} ${fmt(Math.abs(F.f_yi))} 億（${{賣:'大賣',中:'不大',買:'大買'}[F.f_b]}）、投信${F.t_yi<0?'賣':'買'} ${fmt(Math.abs(F.t_yi))} 億（${{賣:'大賣',中:'不大',買:'大買'}[F.t_b]}）${ID?`<div class="t12 mu">今天：外資 ${yi(ID.fi)}、投信 ${yi(ID.it)}、自營 ${yi(ID.dl)}${ID.fut!=null?`；期貨外資淨${ID.fut<0?'空':'多'} ${fmt(Math.abs(ID.fut))} 口`:''}</div>`:''}</li>`:''}
+  <li><b>過去同樣狀況</b>：${long?`3 個月後中位 ${sg(V.st_r60_med)}%、${V.st_up60}% 上漲`:`${E.length} 段裡 ${up} 段漲，3 個月後中位 ${sg(V.st_r60_med)}%`}<span class="mu">（平常 ${sg(B.r60_med)}%）</span></li>
+  ${V.recent?`<li><b>近 5 年</b>：中位 ${sg(V.recent.r60_med)}%、${V.recent.up60}% 上漲 → ${V.recent.mid===V.mid?'跟長期一致':'<b style="color:var(--y)">比長期弱，保守看待</b>'}</li>`:''}
+  <li><b>風險</b>：1 個月內最慘一成 ${V.dd_p10}%${!long&&deep.length?`；${deep.length} 段途中再跌超過 10%（最深 <b style="color:var(--dn)">${Math.min(...deep.map(e=>e.dd))}%</b>）`:''}${!long&&recDn.length?`；跌的 ${dn.length} 段有 ${recDn.length} 段在 2022 年後`:''} → 要分批</li>
+  </ul>${!long&&E.length?`<details class="fold"><summary class="t12">各段明細（${E.length} 段，依據「${esc(V.group)}」${V.grp_n} 天）</summary><div class="mgrid c4" style="margin-top:4px">${E.map(cell).join('')}</div></details>`:''}<div class="t12 mu" style="margin-top:4px">${/^樣本(少|非常少)/.test(V.conf||'')?esc(String(V.conf).split('；')[0])+'；':''}${esc(V.period_txt||'5 年回測（2022～2026），不是預測')}</div>`}
  // 對你的影響
  const acts=[];
  if(toSell.length)acts.push(`<b>${esc(toSell.map(s=>s.name).join('、'))}</b>：這週賣出（財報＋月營收轉壞，或從名單買進後掉到出場組／掉出名單）`);
@@ -765,7 +769,7 @@ function themeBlock(T,D){if(!T||!(T.themes||[]).length)return '';
  const col={'加速流入':'#4E8B5F','持續流入':'#7FA87F','流入放緩':'#B9C59A','換手中':'#C9B27A','持平':'#BDB5AA','賣壓放大':'#C0614F','降溫':'#9AA5B1','資料不足':'#ddd'};
  const held={};(D.stocks||[]).concat(D.watch||[]).forEach(s=>held[s.code]=s.group==='watch'?'觀察':'持股');
  const sg=v=>v==null?'—':(v>0?'+':'')+v;
- const card=t=>`<div class="card"><div class="row"><b style="font-size:15px">${esc(t.s)}</b><span class="pill ml" style="background:${col[t.state]||'#ccc'}">${esc(t.state)}</span></div>
+ const card=t=>`<div class="card"><div class="row"><b style="font-size:15px">${esc(t.s)}</b><span class="pill ml" style="background:${col[t.state]||'#ccc'}">${esc(t.state)}</span>${t.wk?`<span class="t12 mu" style="margin-left:4px">連續 ${t.wk}${t.wk>=4?'+':''} 週</span>`:''}</div>
   ${t.state==='資料不足'?`<div class="t12 mu">成分股資料不足（${t.n} 檔有資料）</div>`:`<div class="mgrid"><div><span class="k">成交占比變化</span><b>${sg(t.rel20)}%</b> <span class="s">近 20 日比 60 日</span><br><b>${sg(t.rel5)}%</b> <span class="s">近 5 日比 20 日</span></div><div><span class="k">法人買超占成交</span><b>${sg(t.inten)}%</b> <span class="s">${sg(Math.round(t.inst20))} 億</span></div><div><span class="k">20 日漲跌中位數</span><b>${sg(t.ret20)}%</b></div><div><span class="k">站上月線</span><b>${t.above}%</b></div></div>`}
   ${(t.big||[]).length?`<div class="t12 mu">${esc(t.big.join('、'))} 成交太大，不計入題材統計（個股仍列在下面）</div>`:''}
   ${(t.missing||[]).length?`<div class="t12" style="color:var(--y)">還沒有資料：${esc(t.missing.join('、'))}（上櫃股票，櫃買中心資料取得後會補上）</div>`:''}
@@ -775,17 +779,17 @@ function flowPage(F,D,T,E){if(!F)return '<div class="sec"><div class="warn">還�
  const col={'加速流入':'#4E8B5F','持續流入':'#7FA87F','流入放緩':'#B9C59A','換手中':'#C9B27A','持平':'#BDB5AA','賣壓放大':'#C0614F','降溫':'#9AA5B1'};
  const held={};(D.stocks||[]).concat(D.watch||[]).forEach(s=>held[s.name]=s.group==='watch'?'觀察':'持股');
  const sg=v=>v==null?'—':(v>0?'+':'')+v;
- const card=x=>`<div class="card"><div class="row"><b style="font-size:15px">${esc(x.s)}</b><span class="pill ml" style="background:${col[x.state]||'#ccc'}">${esc(x.state)}</span></div>
+ const card=x=>`<div class="card"><div class="row"><b style="font-size:15px">${esc(x.s)}</b><span class="pill ml" style="background:${col[x.state]||'#ccc'}">${esc(x.state)}</span>${x.wk?`<span class="t12 mu" style="margin-left:4px">連續 ${x.wk}${x.wk>=4?'+':''} 週</span>`:''}</div>
   <div class="mgrid"><div><span class="k">成交占比 ${x.share20}%</span><b>${sg(x.rel20)}%</b> <span class="s">近 20 日比 60 日</span><br><b>${sg(x.rel5)}%</b> <span class="s">近 5 日比 20 日</span></div><div><span class="k">法人買超占成交</span><b>${sg(x.inten)}%</b> <span class="s">${sg(Math.round(x.inst20))} 億</span></div><div><span class="k">20 日漲跌中位數</span><b>${sg(x.ret20)}%</b></div><div><span class="k">站上月線</span><b>${x.above}%</b></div></div>
   ${(x.top||[]).length?`<details><summary>法人 20 日買超前幾名 ▾</summary>${x.top.map(t=>`<div class="row t12" style="padding:3px 0"><b>${esc(t.n)}</b><span class="mu">${esc(t.c)}</span>${held[t.n]?`<span class="vtag">${held[t.n]}</span>`:''}</div><div class="mgrid" style="margin:2px 0 6px"><div><span class="k">法人 20 日買超</span><b>${fmt(t.net)} 億</b></div><div><span class="k">月營收年增</span><b>${t.rev==null?'—':sg(Math.round(t.rev))+'%'}</b></div></div>`).join('')}<div class="t12 mu" style="margin-top:4px">月營收年增是基本面驗證：資金流入但營收沒跟上的，多半只是題材。</div></details>`:''}</div>`;
  const hot=F.rows.filter(x=>['加速流入','持續流入','流入放緩','換手中'].includes(x.state)),cold=F.rows.filter(x=>['賣壓放大','降溫'].includes(x.state)),mid=F.rows.filter(x=>x.state==='持平');
- return `<div class="sec"><div class="peach"><div class="k">海豹富論</div><div class="big">${esc(F.line)}</div>${F.ctx?`<div class="t13" style="margin-top:4px">${esc(F.ctx)}</div>`:''}${F.inst?`<div class="t12 mu" style="margin-top:2px">${esc(F.inst)}</div>`:''}<div class="t13">${esc(F.note||'')}</div></div>
+ return `<div class="sec"><div class="peach"><div class="k">海豹富論</div><div class="big">${esc(F.line)}</div>${(F.pts||[]).length?`<ul class="pts t13" style="margin-top:4px">${F.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}${(F.use||[]).length?`<div class="t12" style="margin-top:6px"><b>怎麼用</b><ul class="pts">${F.use.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>`:`<div class="t12 mu" style="margin-top:4px">${esc(F.note||'')}</div>`}</div>
  ${trendCard((window.X||{}).trend)}${earlyBlock(E,D)}${themeBlock(T,D)}<div data-fold="產業分類" data-meta="${hot.length} 個流入・${cold.length} 個賣壓或降溫"></div>
- <div class="t12 mu" style="padding:2px">判斷方式：成交金額占全市場的比例放大，<b>而且</b>法人在買、股價撐得住，才算資金流入；成交放大但下跌是賣壓。</div>
+ <div class="t12 mu" style="padding:2px">「連續 N 週」：狀態連續幾週相同；只有 1 週的先別當真，結論只採用連續 2 週以上的。判斷方式：成交金額占全市場的比例放大，<b>而且</b>法人在買、股價撐得住，才算資金流入；成交放大但下跌是賣壓。</div>
  <div style="font-size:14px;font-weight:900;color:#4E8B5F">資金流入中</div>${hot.length?hot.map(card).join(''):'<div class="t13 mu">目前沒有明顯的資金流入族群。</div>'}
  <div style="font-size:14px;font-weight:900;color:#C0614F">賣壓或降溫</div>${cold.map(card).join('')||'<div class="t13 mu">沒有</div>'}
  <details class="card"><summary>其他族群（持平）▾</summary>${mid.map(card).join('')}</details>
- <div data-endfold class="t12 mu" style="padding:8px 0"><div class="lead">資金流向只能當「避開」參考，不能當買進訊號</div><ul class="pts"><li>「加速流入」產業：之後 40 天 −0.04%、贏的比例 45%</li><li>「換手中」「賣壓放大」：之後 40 天落後 1.2%／0.9%、贏的比例 39%</li><li>回測：2012～2026、上市產業、每週一次</li><li>資料：證交所每日行情與三大法人（只含上市）；跨產業題材另列在上方、含上櫃，但名單是現在整理的，沒辦法公平回測</li></ul></div></div>`}
+ <div data-endfold class="t12 mu" style="padding:8px 0"><div class="lead">資金流向只能當「避開」參考，不能當買進訊號</div><ul class="pts"><li>「加速流入」產業：之後 40 天 −0.04%、贏的比例 45%</li><li>「換手中」「賣壓放大」：之後 40 天落後 1.2%／0.9%、贏的比例 39%</li><li>做短線也沒用：最好的一組（連續 2 週＋大族群）10 天只贏 0.49%、勝率 51%，比一趟交易成本約 0.585% 還少</li><li>回測：2012～2026、上市產業、每週一次</li><li>資料：證交所每日行情與三大法人（只含上市）；跨產業題材另列在上方、含上櫃，但名單是現在整理的，沒辦法公平回測</li></ul></div></div>`}
 function autoFold(root){if(!root)return;root.querySelectorAll('[data-fold]').forEach(h=>{const d=document.createElement('details');d.className='fold';const s=document.createElement('summary');const a=document.createElement('span');a.textContent=h.dataset.fold;const b=document.createElement('span');b.className='fm';b.textContent=h.dataset.meta||'';s.append(a,b);const body=document.createElement('div');body.className='fb';d.append(s,body);let n=h.nextSibling;while(n&&!(n.nodeType===1&&(n.hasAttribute('data-fold')||n.hasAttribute('data-endfold')))){const nx=n.nextSibling;body.appendChild(n);n=nx}h.replaceWith(d)})}
 function holdPage(X,D){const H=X&&X.hold;if(!H)return '<div class="sec"><div class="warn">資料還沒準備好，請稍後再開</div></div>';
  const a=H.alloc||null,m=D.market,rg=H.regime,bt=H.backtest;
@@ -802,7 +806,7 @@ ${a?` <div class="card"><b>我的資金分配</b><div class="t12 mu">占總資�
  <div class="t12" style="margin-top:6px">● 核心 ${a.n_core} 檔 ${a.core}%　● 衛星 ${a.n_sat} 檔 ${a.sat}%　● 預備現金 ${a.cash}%</div>
  <div class="t13" style="margin-top:8px">你選擇的是<b>幾乎全部續抱</b>：衛星只占 ${a.sat}%，衛星規則能擋的跌幅有限。保護主要靠<b>核心股的基本面出場條件</b>（在小海豹們每張卡片）和那 ${a.cash}% 現金。</div></div>`:''}
  <div class="card"><b>衛星：財報 × 月營收 × 營收加速名單</b>
- ${kv('賣出','財報（EPS 低於去年同季、且營業利益沒成長 10%）＋月營收（明顯放慢、年增掉到 30% 以下）<b>兩項都偏壞</b>，或（從名單買進的）掉到名單出場組、掉出名單，就整筆賣出；從名單買進的單檔超過 20% 就砍回 10%（核心不套用）')}
+ ${kv('賣出','<div class="lead">符合任一條就動（核心不套用）</div><ul class="pts"><li><b>財報＋月營收都偏壞</b> → 整筆賣<div class="t12 mu">財報＝EPS 低於去年同季且營業利益沒成長 10%；月營收＝明顯放慢、年增掉到 30% 以下</div></li><li><b>從名單買進的掉到出場組或掉出名單</b> → 整筆賣</li><li><b>從名單買進的單檔超過 20%</b> → 砍回 10%</li></ul>')}
  ${kv('買進',`從營收加速名單首選組挑、收盤站上月線；新資金照「加碼」頁的大盤分批規則`)}
  
  <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:8px"><div class="stat"><span class="k">${md2(m.date)} 收盤 vs 季線</span><b style="color:${rg&&rg.vs60<0?'var(--dn)':'var(--up)'}">${rg?(rg.vs60>0?'+':'')+rg.vs60+'%':'—'}</b></div><div class="stat"><span class="k">站回需要</span><b>${fmt(m.q2)}</b></div></div></div>
