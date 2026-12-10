@@ -402,11 +402,13 @@ function mpAdd(){const L=(window.X||{}).lookup;const inp=document.getElementById
 function mpDel(c){mpSave(mpLoad().filter(x=>x.c!==c));mpRe()}
 function mpPct(c){const a=mpLoad(),x=a.find(y=>y.c===c);if(!x)return;const v=prompt('這檔占總資金幾 %？（空白＝不填）',x.p??'');if(v===null)return;if(v.trim()==='')delete x.p;else x.p=Math.max(0,Math.min(100,parseFloat(v)||0));mpSave(a);mpRe()}
 function mpU(c){return (((window.X||{}).uni||{}).rows||{})[c]||[null,null,null,null,null,null,'',[],null,null,null]}
+// 2026-12-10：營收加速名單只有上市；上櫃股勾「從名單買的」不適用（否則永遠判成「掉出名單＝賣」）
+function mpFl(x){const r=((((window.X||{}).lookup)||{}).rows||{})[x.c];return !!x.fl&&!(r&&r[12]==='O')}
 function mpEx(c){const a=mpLoad(),x=a.find(y=>y.c===c);if(!x)return;const g=prompt('自訂出場條件 1：單季毛利率低於幾 %？（空白＝不設）',x.ex&&x.ex.gm!=null?x.ex.gm:'');if(g===null)return;const r=confirm('自訂出場條件 2：月營收年增轉負就出場？（確定＝要、取消＝不要）');x.ex={};if(g.trim()!=='')x.ex.gm=parseFloat(g);if(r)x.ex.rn=1;if(!Object.keys(x.ex).length)delete x.ex;mpSave(a);mpRe()}
 function mpExHit(x,my){const U=mpU(x.c),gl=U[5],out=[];if(!x.ex)return out;if(x.ex.gm!=null&&gl!=null&&gl<x.ex.gm)out.push(`單季毛利率 ${gl}% 低於你設的 ${x.ex.gm}%`);if(x.ex.rn&&my!=null&&my<0)out.push(`月營收年增 ${my}% 轉負`);return out}
 function mpV(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};const r=((L&&L.rows)||{})[x.c];if(!r)return '';const fb=r[5],r2=r[8];const pp=(E.picks||[]).find(p=>p.c===x.c);
  if(x.g==='watch')return (fb&&r2)?'先別買':((fb||r2)?'觀察':'沒轉壞');
- let v=(fb&&r2)?'賣':((x.fl&&(!pp||pp.tier===3))?'賣':((fb||r2)?'觀察':'續抱'));if(x.fl&&x.g==='sat'&&v!=='賣'&&(x.p||0)>20)v='砍回 10%';if(x.g==='core'){if(mpExHit(x,r[6]).length)return '賣';if(v==='賣')v='檢查'}return v}
+ let v=(fb&&r2)?'賣':((mpFl(x)&&(!pp||pp.tier===3))?'賣':((fb||r2)?'觀察':'續抱'));if(mpFl(x)&&x.g==='sat'&&v!=='賣'&&(x.p||0)>20)v='砍回 10%';if(x.g==='core'){if(mpExHit(x,r[6]).length)return '賣';if(v==='賣')v='檢查'}return v}
 function mpCard(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};const r=((L&&L.rows)||{})[x.c];
  const G={core:'核心',sat:'衛星',watch:'觀察'}[x.g]||'衛星';
  const del=`<span class="ml" style="cursor:pointer;color:var(--mu);font-size:13px" onclick="mpDel('${esc(x.c)}')">✕ 移除</span>`;
@@ -414,24 +416,26 @@ function mpCard(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};cons
  const [n,t,f,te,cl,fb,my,qy,r2]=r;const pi=(E.picks||[]).findIndex(p=>p.c===x.c),pp=(E.picks||[])[pi];
  const tier=pp?pp.tier:null;const TN={1:'<span class="tier g"><i></i>首選</span>',2:'<span class="tier y"><i></i>續抱</span>',3:'<span class="tier r"><i></i>出場</span>'};
  let v,col,why;
- if(fb&&r2){v='賣';col='var(--r)';why='財報、月營收都轉壞（5 年回測：之後 60 天平均落後 3.2%）'}
- else if(x.fl&&(!pp||tier===3)){v='賣';col='var(--r)';why=pp?'從營收加速名單買的，掉到出場組':'從營收加速名單買的，已掉出名單'}
+ const isO=r[12]==='O';
+ if(fb&&r2){v='賣';col='var(--r)';why=isO?'財報、月營收都轉壞（上櫃長期回測 2014～2026：之後 60 天平均落後 3.6%、13 年 11 年落後）':'財報、月營收都轉壞（長期回測 2014～2026：之後 60 天平均落後 2.8%、13 年 10 年落後）'}
+ else if(mpFl(x)&&(!pp||tier===3)){v='賣';col='var(--r)';why=pp?'從營收加速名單買的，掉到出場組':'從營收加速名單買的，已掉出名單'}
  else if(fb||r2){v='觀察';col='var(--y)';why='1 項轉弱，等下次月營收再決定'}
  else{v='續抱';col='var(--g)';why='財報、月營收都沒轉壞'}
- if(x.fl&&x.g==='sat'&&v!=='賣'&&(x.p||0)>20){v='砍回 10%';col='var(--y)';why=`占資金 ${x.p}% 超過 20%：賣掉一部分砍回 10%（長期回測 2014～2026：最大跌幅少約 7 點、年化不變差）`}
+ if(mpFl(x)&&x.g==='sat'&&v!=='賣'&&(x.p||0)>20){v='砍回 10%';col='var(--y)';why=`占資金 ${x.p}% 超過 20%：賣掉一部分砍回 10%（長期回測 2014～2026：最大跌幅少約 7 點、年化不變差）`}
  const exh=x.g==='core'?mpExHit(x,my):[];
  if(x.g==='core'&&v==='賣'){v='檢查';col='var(--y)';why+='；核心股以你自己設定的出場條件為準，這裡只是通用檢查'}
  if(exh.length){v='賣';col='var(--r)';why='你設定的出場條件觸發：'+exh.join('、')}
+ if(x.fl&&!mpFl(x))why+='（上櫃股不在營收加速名單裡，「從名單買的」不適用，改用財報＋月營收判斷）';
  if(x.g==='watch'){v=(fb&&r2)?'先別買':((fb||r2)?'觀察':'沒轉壞');if(fb&&r2)why='財報、月營收都轉壞（跟衛星賣出條件相同）'}
  const [bd,co,gm,dep,clg,gl,ind,tms,cons,fi5,it5]=mpU(x.c);const U=(window.X||{}).uni||{};
  const tags=[ind,...(tms||[])].filter(Boolean).map(t=>`<span class="vtag">${esc(t)}</span>`).join('');
  const csl=cons?`<div class="t12">法人共識（鉅亨新聞引用的 FactSet 調查，${cons[4]||'?'} 位，${esc(cons[5]||'')}）：${esc(cons[0])} 年 EPS ${cons[1]}${cons[2]!=null?`｜近 3 個月 ${cons[2]>0?'+':''}${cons[2]}%`:''}${cons[3]?`｜目標價 ${cons[3]}`:''}</div>`:'';
  const exl=x.g==='core'?`<div class="t12" style="cursor:pointer;color:var(--mu);text-decoration:underline" onclick="mpEx('${esc(x.c)}')">${x.ex?'自訂出場條件：'+[x.ex.gm!=null?'毛利率低於 '+x.ex.gm+'%':'',x.ex.rn?'月營收年增轉負':''].filter(Boolean).join('、')+'（點這裡修改）':'設定這檔的出場條件（例如毛利率門檻）'}</div>`:'';
  const rem=[];
- if(gm!=null&&gm<=-2)rem.push(`⚠️ 毛利率比去年同季低 ${Math.abs(gm)} 點（5 年回測：之後 60 天平均落後 1.7%）`);
- if(dep!=null&&dep>10)rem.push(`⚠️ 折舊成長比營收快 ${dep} 點，毛利率會受壓（落後 1.6%）`);
- if(clg!=null&&clg>=30)rem.push(`✅ 合約負債（客戶預付款）年增 ${Math.round(clg)}%（之後 60 天平均多 2.7%）`);
- return `<div class="news"><div class="row"><b>${esc(n)}</b><span class="mu t12">${esc(x.c)}</span><span class="vtag">${G}</span>${r[12]==='O'?'<span class="vtag">上櫃</span>':''}${x.fl?'<span class="vtag">名單買進</span>':''}${tier?TN[tier]:''}${del}</div>
+ if(gm!=null&&gm<=-2)rem.push(isO?`毛利率比去年同季低 ${Math.abs(gm)} 點（上櫃回測沒有差：−0.2%，只當參考）`:`⚠️ 毛利率比去年同季低 ${Math.abs(gm)} 點（5 年回測：之後 60 天平均落後 1.7%）`);
+ if(dep!=null&&dep>10)rem.push(isO?`折舊成長比營收快 ${dep} 點（上櫃回測落後 0.8%，不明顯，只當參考）`:`⚠️ 折舊成長比營收快 ${dep} 點，毛利率會受壓（落後 1.6%）`);
+ if(clg!=null&&clg>=30)rem.push(isO?`✅ 合約負債（客戶預付款）年增 ${Math.round(clg)}%（上櫃回測多 1.9%，比上市 2.7% 弱）`:`✅ 合約負債（客戶預付款）年增 ${Math.round(clg)}%（之後 60 天平均多 2.7%）`);
+ return `<div class="news"><div class="row"><b>${esc(n)}</b><span class="mu t12">${esc(x.c)}</span><span class="vtag">${G}</span>${r[12]==='O'?'<span class="vtag">上櫃</span>':''}${mpFl(x)?'<span class="vtag">名單買進</span>':''}${tier?TN[tier]:''}${del}</div>
  <div class="row" style="margin:4px 0"><b style="font-size:16px;color:${col}">${v}</b><span class="t12" style="margin-left:6px">${esc(why)}</span></div>
  <div class="mgrid c3"><div><span class="k">評分 ${t}/100</span><b>基本面 ${f}</b><br><span class="s">技術 ${te}</span></div><div><span class="k">財報</span><b>${fb?'<span style="color:var(--r)">'+esc(fb)+'</span>':'沒有轉壞'}</b></div><div><span class="k">月營收年增</span><b>${my!=null?my+'%':'—'}</b>${my!=null?` <span class="s">上季 ${qy}%</span>`:''}${r2?'<br><b style="color:var(--r)">明顯放慢</b>':''}</div>
  <div style="cursor:pointer" onclick="mpPct('${esc(x.c)}')"><span class="k">占總資金</span><b>${x.p!=null?x.p+'%':'點這裡填'}</b></div><div><span class="k">大盤跌時跟跌</span><b>${bd!=null?bd+' 倍':'—'}</b></div><div><span class="k">跟台積電連動</span><b>${co!=null?co:'—'}</b></div></div>
@@ -482,13 +486,13 @@ function mpHtml(){const a=mpLoad();
  <div class="row" style="gap:6px;flex-wrap:wrap"><input id="mpq" placeholder="例：2330, 南亞" style="flex:1;min-width:130px;padding:8px;border:2px solid var(--line);border-radius:10px;font-size:14px">
  <input id="mpp" type="number" inputmode="decimal" placeholder="占資金 %" style="width:92px;padding:8px;border:2px solid var(--line);border-radius:10px;font-size:14px">
  <select id="mpg" style="padding:8px;border:2px solid var(--line);border-radius:10px"><option value="sat">衛星</option><option value="core">核心</option><option value="watch">觀察</option></select>
- <label class="t12" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="mpl">從營收加速名單買的</label>
+ <label class="t12" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="mpl">從營收加速名單買的（名單只有上市）</label>
  <button onclick="mpAdd()" style="padding:8px 14px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:800">加入</button></div>
  ${mpRisk(a)}
  ${a.length?a.map(mpCard).join(''):'<div class="t12 mu" style="margin-top:8px">還沒有小海豹，輸入你的股票加入</div>'}
  <div class="row t12" style="gap:12px;margin-top:8px"><span style="color:var(--g);cursor:pointer" onclick="mpBackup()">產生備份碼</span><span style="color:var(--g);cursor:pointer" onclick="mpRestoreUI()">用備份碼還原</span><span class="mu">換手機用</span></div><div id="mpbk"></div>
  <details class="fold" style="margin-top:6px"><summary class="t12">怎麼判斷</summary><ul class="pts t12">
- <li><b>衛星</b>：財報轉壞（EPS 低於去年同季且本業成長 &lt;10%）＋月營收明顯放慢（年增 &lt;30% 且比上季低 15 點）兩項都成立才賣；5 年回測之後 60 天平均落後 3.2%</li>
+ <li><b>衛星</b>：財報轉壞（EPS 低於去年同季且本業成長 &lt;10%）＋月營收明顯放慢（年增 &lt;30% 且比上季低 15 點）兩項都成立才賣；長期回測 2014～2026：之後 60 天平均落後 2.8%、13 年 10 年落後（上櫃落後 3.6%）</li>
  <li><b>從營收加速名單買的</b>：另外掉到出場組或掉出名單就賣</li>
  <li><b>核心</b>：可以在每檔卡片設定自己的出場條件（單季毛利率門檻、月營收年增轉負），觸發就顯示賣；這是你自己的條件，沒有回測。沒設定時只做通用檢查，不直接叫你賣</li>
  <li><b>法人共識</b>：鉅亨新聞引用的 FactSet 調查，不是每檔都有；法人 5 日買賣超 5 年回測不顯著，只參考</li>
@@ -502,7 +506,7 @@ function lk(q){const L=(window.X||{}).lookup,el=document.getElementById('lkr');i
  el.innerHTML=hits.map(([c,r])=>{const [n,t,f,te,cl,fb,my,qy,r2]=r;const bad=(fb?1:0)+(r2?1:0);
   return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><div class="row"><b>${esc(n)} ${c}</b>${r[12]==='O'?'<span class="vtag">上櫃</span>':''}<span class="mu t12">${cl}</span><span class="ml" style="font-size:20px;font-weight:900">${t}</span><span class="mu" style="font-size:11px">/100</span></div>
   <div class="mgrid c3"><div><span class="k">評分</span><b>基本面 ${f}</b><br><span class="s">技術 ${te}</span></div><div><span class="k">財報</span><b>${fb?'<span style="color:var(--r)">'+esc(fb)+'</span>':'沒有轉壞'}</b></div><div><span class="k">月營收年增</span><b>${my!=null?my+'%':'—'}</b>${my!=null?` <span class="s">上季 ${qy}%</span>`:''}${r2?'<br><b style="color:var(--r)">明顯放慢</b>':''}</div></div>
-  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：5 年回測之後 60 天平均落後 3.2%</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px"><div class="lead">跟持股同一套評分（前 20% 之後 60 天贏平均 3.5%）</div><ul class="pts"><li>你的持股、觀察股：用完整財報算，跟持股卡一致</li><li>其他股票：用公開彙總表估算；有配股的公司去年 EPS 有小誤差，「財報轉壞」採保守判斷</li><li>上櫃股：評分少了「月營收金額對季營收」那一小項（只抓得到年增率）；營收加速名單只有上市，因為上櫃回測沒通過</li><li>買前仍要細讀財報、看未來規劃與客戶</li></ul></div>`}
+  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：長期回測 2014～2026：之後 60 天平均落後 2.8%、13 年 10 年落後</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px"><div class="lead">跟持股同一套評分（前 20% 之後 60 天贏平均 3.5%）</div><ul class="pts"><li>你的持股、觀察股：用完整財報算，跟持股卡一致</li><li>其他股票：用公開彙總表估算；有配股的公司去年 EPS 有小誤差，「財報轉壞」採保守判斷</li><li>上櫃股：評分少了「月營收金額對季營收」那一小項（只抓得到年增率）；營收加速名單只有上市，因為上櫃回測沒通過</li><li>買前仍要細讀財報、看未來規劃與客戶</li></ul></div>`}
 function scoreCard(s,i){const sc=s.score;const r=(k,v,t)=>`<div style="display:grid;grid-template-columns:56px 1fr 28px;gap:8px;align-items:center;font-size:12px"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><b style="text-align:right">${v}</b></div>`;
  const note=s.near_cap?'接近單檔上限，只能小量':(s.light==='y'||s.light==='r'?(s.group==='core'?'財報有警訊，先不加碼：':'有偏壞項目：')+(s.bad||[]).filter(x=>!x.startsWith('抗跌度')).map(x=>x.split('：')[1]).join('；'):((f=>f>=80?'財報強':(f>=65?'財報穩定成長':(f>=50?'財報持平、成長有限':'財報偏弱')))(sc.fund)+(sc.tech>=60?'、股價趨勢向上':'，股價趨勢偏弱')+((s.qwarn||[]).length?`（${s.qwarn.length} 條提醒）`:'')));
  return `<div class="card"><div class="row"><b class="mu">${i+1}.</b><b style="font-size:15px">${s.name}</b><span class="ml" style="font-size:22px;font-weight:900">${sc.total}</span><span class="mu" style="font-size:11px">/100</span></div>
@@ -718,7 +722,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
   <li>停損 −10%～−20%：少賺 2～5 點，只是降低最慘的一筆</li>
   <li>分散：1 檔最差情況 −21%、5 檔 −11%、8 檔 −9%</li>
   <li>已漲 1 倍分兩批：沒有好處，等於只是買少一點</li>
-  <li>上櫃用同方法不成立，所以只列上市</li>
+  <li>上櫃也長期測過（2014～2026）：有效但較弱（120 天 +5.3%，上市 +7.0%）、13 年只 8 年贏，併入反而變差，所以只列上市（細節見成績單）</li>
   <li class="mu">規則是看過全期資料後定的，不算真正的事後驗證；${OWN_MODE()?'12/7 凍結、12/10 依 2014～2026 長期回測解凍兩條（見下方回測依據），之後用實際訊號驗證':'之後用實際訊號（下方訊號追蹤）驗證'}</li></ul></div></details>
  ${pk||'<div class="t13 mu">本月沒有符合的公司。</div>'}
  <div class="t12" style="margin-top:6px;color:var(--y)"><div class="lead">勝率約 45%：10 檔裡約 5～6 檔會輸大盤</div><ul class="pts"><li>靠少數大漲股拉高平均，所以一定要分散</li><li>這是候選名單，買前仍要細讀財報</li></ul></div></div>
@@ -748,7 +752,7 @@ ${U.trim20?`<tr><td>只加砍回</td><td>${sg(U.trim20.cagr)}%</td><td>${U.trim2
 ${U.recent?`<li>近 3 年（${ym(U.recent.from)} 起）：年化 ${sg(U.recent.new[0])}% vs 舊 ${sg(U.recent.old[0])}%；最大跌幅 ${U.recent.new[1]}% vs ${U.recent.old[1]}%（多 ${Math.abs(U.recent.new[1]-U.recent.old[1]).toFixed(1)} 點，在解凍第 6 條容許範圍內）</li>`:''}
 <li>砍回的改善幾乎都來自 2021～22 航運一次、前半段完全沒觸發 → 這條依據較薄（推論）</li></ul>
 <div class="mu">解凍標準 6 條：全期年化 +1 點或跌幅少 3 點、前後半都較好、≥7 成起點較好、門檻平滑、有邏輯、近 3 年不明顯變差</div></div>`)(B.unfreeze):''}
- <div class="t12 mu" style="margin-top:4px"><ul class="pts"><li>上櫃回測沒通過，所以名單只有上市</li><li>這方法主要贏「平均股票」，不一定贏加權指數（台積電權重太大）</li><li>過去有效不代表未來有效，先追蹤 3～6 個月</li></ul></div></details></div>
+ <div class="t12 mu" style="margin-top:4px"><ul class="pts"><li>上櫃長期回測較弱、較不穩，併入反而變差，所以名單只有上市（細節見成績單）</li><li>這方法主要贏「平均股票」，不一定贏加權指數（台積電權重太大）</li><li>過去有效不代表未來有效，先追蹤 3～6 個月</li></ul></div></details></div>
  <div class="card"><b>訊號追蹤（自動對帳）</b><div class="t12 mu"><div class="lead">規則定下後的真正成績，累積 3～6 個月再判斷</div><ul class="pts"><li>每月 11 日後記下當月名單（規則版本 ${E.rule?E.rule.ver:'v2026-12-10'}；12/10 起加速門檻 6 點）</li><li>20／40／60 個交易日後比對：「首選＋站上月線」贏所有合格股多少（%），已扣成本 0.585%</li></ul></div>
  ${rv?`<table style="width:100%;font-size:11px;margin-top:6px"><tr><th>營收月</th><th>可買檔數</th><th>20天</th><th>40天</th><th>60天</th><th>整份名單60天</th></tr>${rv}</table>`:'<div class="t12 mu" style="margin-top:4px">還沒有紀錄：12/11 起開始記第一筆。</div>'}</div>`}
 function themeBlock(T,D){if(!T||!(T.themes||[]).length)return '';
