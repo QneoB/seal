@@ -323,7 +323,7 @@ async function unlock(pw,remember){
  msg.textContent='解密中…';
  try{const B=await decryptBundle(pw);
   if(!B){tries++;if(tries>=5){waitUntil=Date.now()+30000;tries=0}msg.textContent='密碼不對';try{localStorage.removeItem('seal_pw')}catch(e){}return}
-  BUNDLE=B;if(remember){try{localStorage.setItem('seal_pw',pw)}catch(e){}}
+  BUNDLE=B;window.BUNDLE_OWNER=!!B.__owner;if(remember){try{localStorage.setItem('seal_pw',pw)}catch(e){}}
   document.getElementById('lock').remove();main();
  }catch(e){msg.textContent=e.message==='net'?'連不上，請確認網路':'這台裝置的瀏覽器太舊，請更新系統後再試'}}
 // 自動換新版：每次打開或切回來時檢查網站有沒有新版本，有就自動重新載入
@@ -381,6 +381,7 @@ function stockCard(s){
 // ===== 我的小海豹（分享版使用者自己的持股，只存在這支手機的瀏覽器，不上傳）2026-12-10 =====
 const MPK='seal_mypf_v1';
 // 2026-12-10：訂閱者沒有版主持股 → 財報營收、法說會改用自己的「我的小海豹」
+function OWN_MODE(){return !!(window.BUNDLE_OWNER)}
 function storyOwn(){return ((window.D||{}).stocks||[]).length>0}
 function storyS(){const D=window.D||{};if(storyOwn())return D.stocks;const X=window.X||{},L=(X.lookup||{}).rows||{},U=(X.uni||{}).rows||{};
  return mpLoad().filter(x=>L[x.c]).map(x=>{const r=L[x.c],u=U[x.c]||[];return {name:r[0],rev_months:r[9]?[{m:r[9],yoy:r[6],mom:null}]:[],q_last:{eps:r[10],eps_ly:r[11],gm:u[5]}}})}
@@ -409,7 +410,7 @@ function mpV(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};const r
 function mpCard(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};const r=((L&&L.rows)||{})[x.c];
  const G={core:'核心',sat:'衛星',watch:'觀察'}[x.g]||'衛星';
  const del=`<span class="ml" style="cursor:pointer;color:var(--mu);font-size:13px" onclick="mpDel('${esc(x.c)}')">✕ 移除</span>`;
- if(!r)return `<div class="news"><div class="row"><b>${esc(x.c)}</b><span class="vtag">${G}</span>${del}</div><div class="t12 mu">查不到：只有上市、近 3 個月每天有成交、有季報的股票</div></div>`;
+ if(!r)return `<div class="news"><div class="row"><b>${esc(x.c)}</b><span class="vtag">${G}</span>${del}</div><div class="t12 mu">查不到：上市、上櫃都可以，但要近 3 個月每天有成交、有季報</div></div>`;
  const [n,t,f,te,cl,fb,my,qy,r2]=r;const pi=(E.picks||[]).findIndex(p=>p.c===x.c),pp=(E.picks||[])[pi];
  const tier=pp?pp.tier:null;const TN={1:'<span class="tier g"><i></i>首選</span>',2:'<span class="tier y"><i></i>續抱</span>',3:'<span class="tier r"><i></i>出場</span>'};
  let v,col,why;
@@ -430,7 +431,7 @@ function mpCard(x){const L=(window.X||{}).lookup,E=(window.X||{}).early||{};cons
  if(gm!=null&&gm<=-2)rem.push(`⚠️ 毛利率比去年同季低 ${Math.abs(gm)} 點（5 年回測：之後 60 天平均落後 1.7%）`);
  if(dep!=null&&dep>10)rem.push(`⚠️ 折舊成長比營收快 ${dep} 點，毛利率會受壓（落後 1.6%）`);
  if(clg!=null&&clg>=30)rem.push(`✅ 合約負債（客戶預付款）年增 ${Math.round(clg)}%（之後 60 天平均多 2.7%）`);
- return `<div class="news"><div class="row"><b>${esc(n)}</b><span class="mu t12">${esc(x.c)}</span><span class="vtag">${G}</span>${x.fl?'<span class="vtag">名單買進</span>':''}${tier?TN[tier]:''}${del}</div>
+ return `<div class="news"><div class="row"><b>${esc(n)}</b><span class="mu t12">${esc(x.c)}</span><span class="vtag">${G}</span>${r[12]==='O'?'<span class="vtag">上櫃</span>':''}${x.fl?'<span class="vtag">名單買進</span>':''}${tier?TN[tier]:''}${del}</div>
  <div class="row" style="margin:4px 0"><b style="font-size:16px;color:${col}">${v}</b><span class="t12" style="margin-left:6px">${esc(why)}</span></div>
  <div class="mgrid c3"><div><span class="k">評分 ${t}/100</span><b>基本面 ${f}</b><br><span class="s">技術 ${te}</span></div><div><span class="k">財報</span><b>${fb?'<span style="color:var(--r)">'+esc(fb)+'</span>':'沒有轉壞'}</b></div><div><span class="k">月營收年增</span><b>${my!=null?my+'%':'—'}</b>${my!=null?` <span class="s">上季 ${qy}%</span>`:''}${r2?'<br><b style="color:var(--r)">明顯放慢</b>':''}</div>
  <div style="cursor:pointer" onclick="mpPct('${esc(x.c)}')"><span class="k">占總資金</span><b>${x.p!=null?x.p+'%':'點這裡填'}</b></div><div><span class="k">大盤跌時跟跌</span><b>${bd!=null?bd+' 倍':'—'}</b></div><div><span class="k">跟台積電連動</span><b>${co!=null?co:'—'}</b></div></div>
@@ -447,6 +448,34 @@ function mpRisk(a){const H=a.filter(x=>x.g!=='watch'&&x.p!=null);if(!H.length)re
  <div class="mgrid c3"><div><span class="k">已投入</span><b>${Math.round(inv)}%</b><br><span class="s">現金 ${Math.max(0,Math.round(100-inv))}%</span></div><div><span class="k">大盤再跌 10%</span><b style="color:var(--dn)">約 −${drop.toFixed(1)}%</b></div><div><span class="k">前 3 檔占風險</span><b>${top3}%</b></div></div>
  <div class="t12">${Math.round(ai)}% 的資金跟台積電同漲同跌（相關係數 ≥0.5）${rk.length?`；最拖累：${rk.slice(0,2).map(r=>esc(name(r.x.c))).join('、')}`:''}${inv>100?'<br><b style="color:var(--r)">比例加起來超過 100%，請檢查</b>':''}<br>產業分布：${ISs.slice(0,4).map(([k,v])=>esc(k)+' '+Math.round(v)+'%').join('、')}</div>
  <div class="t12 mu">用過去 120 天「大盤跌時跟跌幾倍」推估，跟版主的組合用同一套算法；台積電單獨大跌時，用倍數推估會低估${miss.length?`；${miss.length} 檔資料不足沒算進去`:''}</div></div>`}
+// 2026-12-10 小海豹備份碼：清單編成一串文字，換手機貼上就能還原（不上傳、不需要帳號）
+function _ck(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return h.toString(36).padStart(2,'0')}
+function mpEncode(a){const G={sat:'s',core:'c',watch:'w'};const body=a.map(x=>[x.c,G[x.g]||'s',x.fl?1:'',x.p!=null?x.p:'',x.ex?(x.ex.gm!=null?x.ex.gm:'')+'/'+(x.ex.rn?1:''):''].join(',')).join(';');
+ const b=btoa(unescape(encodeURIComponent(body))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return 'SEAL1-'+_ck(b)+b}
+function mpDecode(code){code=String(code||'').replace(/\s+/g,'');const m=code.match(/^SEAL1-([0-9a-z]{2})([A-Za-z0-9_-]+)$/);if(!m||_ck(m[2])!==m[1])return null;
+ let body;try{body=decodeURIComponent(escape(atob(m[2].replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){return null}
+ const G={s:'sat',c:'core',w:'watch'};const out=[];
+ for(const it of body.split(';')){const f=it.split(',');if(!/^\d{4,6}[A-Z]?$/.test(f[0]||''))return null;const v={c:f[0],g:G[f[1]]||'sat',fl:f[2]==='1'};
+  if(f[3]!==''&&f[3]!=null&&!isNaN(+f[3]))v.p=+f[3];
+  if(f[4]){const [gm,rn]=f[4].split('/');v.ex={gm:gm!==''&&!isNaN(+gm)?+gm:null,rn:rn==='1'}}
+  out.push(v)}
+ return out}
+function mpBackup(){const el=document.getElementById('mpbk');if(!el)return;const a=mpLoad();
+ if(!a.length){el.innerHTML='<div class="t12 mu">還沒有小海豹，沒有東西可以備份</div>';return}
+ const code=mpEncode(a);
+ el.innerHTML=`<div class="t12" style="margin-top:6px"><b>備份碼（${a.length} 檔，含比例與你設的出場條件）</b></div><textarea id="mpbkc" readonly style="width:100%;height:64px;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:6px;word-break:break-all">${code}</textarea>
+ <div class="row" style="gap:6px;margin-top:4px"><button onclick="mpCopy()" style="padding:6px 12px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:800">複製</button><span id="mpbkm" class="t12 mu">存到備忘錄或傳給自己；換手機時按「用備份碼還原」貼上</span></div>
+ <div class="t12 mu">備份碼裡就是你的持股清單，不要貼給別人</div>`}
+function mpCopy(){const t=document.getElementById('mpbkc'),m=document.getElementById('mpbkm');if(!t)return;
+ const ok=()=>{if(m)m.textContent='已複製'};const fb=()=>{t.select();try{document.execCommand('copy');ok()}catch(e){if(m)m.textContent='請長按上面的文字自己複製'}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb()}
+function mpRestoreUI(){const el=document.getElementById('mpbk');if(!el)return;
+ el.innerHTML=`<div class="t12" style="margin-top:6px"><b>貼上備份碼</b></div><textarea id="mprsc" placeholder="SEAL1-…" style="width:100%;height:64px;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:6px"></textarea>
+ <div class="row" style="gap:6px;margin-top:4px"><button onclick="mpRestore('replace')" style="padding:6px 12px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:800">取代目前清單</button><button onclick="mpRestore('merge')" style="padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800">合併進目前清單</button></div><div id="mprsm" class="t12 mu"></div>`}
+function mpRestore(mode){const t=document.getElementById('mprsc'),m=document.getElementById('mprsm');const b=mpDecode(t&&t.value);
+ if(!b||!b.length){if(m)m.innerHTML='<span style="color:var(--r)">備份碼不對：請確認整串都有貼上（SEAL1- 開頭）</span>';return}
+ let a=mode==='merge'?mpLoad():[];for(const v of b){const o=a.find(x=>x.c===v.c);if(o)Object.assign(o,v);else a.push(v)}
+ mpSave(a);mpRe();const el=document.getElementById('mpbk');if(el)el.innerHTML=`<div class="t12" style="color:var(--g);margin-top:6px">已還原 ${b.length} 檔${mode==='merge'?'（合併後共 '+a.length+' 檔）':''}</div>`}
 function mpHtml(){const a=mpLoad();
  return `<div class="card"><div class="row"><b>🦭 我的小海豹</b><span class="ml t12 mu">只存在這支手機，不會上傳</span></div>
  <div class="t12 mu" style="margin:4px 0">輸入代號或名稱（可一次多檔，用逗號分開），用跟這個網頁一樣的規則檢查</div>
@@ -457,6 +486,7 @@ function mpHtml(){const a=mpLoad();
  <button onclick="mpAdd()" style="padding:8px 14px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:800">加入</button></div>
  ${mpRisk(a)}
  ${a.length?a.map(mpCard).join(''):'<div class="t12 mu" style="margin-top:8px">還沒有小海豹，輸入你的股票加入</div>'}
+ <div class="row t12" style="gap:12px;margin-top:8px"><span style="color:var(--g);cursor:pointer" onclick="mpBackup()">產生備份碼</span><span style="color:var(--g);cursor:pointer" onclick="mpRestoreUI()">用備份碼還原</span><span class="mu">換手機用</span></div><div id="mpbk"></div>
  <details class="fold" style="margin-top:6px"><summary class="t12">怎麼判斷</summary><ul class="pts t12">
  <li><b>衛星</b>：財報轉壞（EPS 低於去年同季且本業成長 &lt;10%）＋月營收明顯放慢（年增 &lt;30% 且比上季低 15 點）兩項都成立才賣；5 年回測之後 60 天平均落後 3.2%</li>
  <li><b>從營收加速名單買的</b>：另外掉到出場組或掉出名單就賣</li>
@@ -464,15 +494,15 @@ function mpHtml(){const a=mpLoad();
  <li><b>法人共識</b>：鉅亨新聞引用的 FactSet 調查，不是每檔都有；法人 5 日買賣超 5 年回測不顯著，只參考</li>
  <li><b>不設股價停損</b>：5 年回測停損都讓報酬變差</li>
  <li><b>財報提醒</b>：毛利率、折舊、合約負債來自最新一季完整財報，5 年回測有效，但只提醒、不改買賣動作</li>
- <li class="mu">換手機或清除瀏覽器資料，清單會不見，要重新輸入</li></ul></details></div>`}
+ <li class="mu">清單只存在這支手機；換手機或清除瀏覽器資料前，先按「產生備份碼」存起來，之後貼上就能還原</li></ul></details></div>`}
 
 function lk(q){const L=(window.X||{}).lookup,el=document.getElementById('lkr');if(!L||!el)return;q=(q||'').trim();if(!q){el.innerHTML='';return}
  const hits=Object.entries(L.rows).filter(([c,r])=>c.startsWith(q)||r[0].includes(q)).slice(0,5);
- if(!hits.length){el.innerHTML='<div class="t12 mu" style="margin-top:6px">找不到（只有上市、近 3 個月每天有成交、有季報的股票）</div>';return}
+ if(!hits.length){el.innerHTML='<div class="t12 mu" style="margin-top:6px">找不到（上市、上櫃都可以查；要近 3 個月每天有成交、有季報）</div>';return}
  el.innerHTML=hits.map(([c,r])=>{const [n,t,f,te,cl,fb,my,qy,r2]=r;const bad=(fb?1:0)+(r2?1:0);
-  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><div class="row"><b>${esc(n)} ${c}</b><span class="mu t12">${cl}</span><span class="ml" style="font-size:20px;font-weight:900">${t}</span><span class="mu" style="font-size:11px">/100</span></div>
+  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6efe6"><div class="row"><b>${esc(n)} ${c}</b>${r[12]==='O'?'<span class="vtag">上櫃</span>':''}<span class="mu t12">${cl}</span><span class="ml" style="font-size:20px;font-weight:900">${t}</span><span class="mu" style="font-size:11px">/100</span></div>
   <div class="mgrid c3"><div><span class="k">評分</span><b>基本面 ${f}</b><br><span class="s">技術 ${te}</span></div><div><span class="k">財報</span><b>${fb?'<span style="color:var(--r)">'+esc(fb)+'</span>':'沒有轉壞'}</b></div><div><span class="k">月營收年增</span><b>${my!=null?my+'%':'—'}</b>${my!=null?` <span class="s">上季 ${qy}%</span>`:''}${r2?'<br><b style="color:var(--r)">明顯放慢</b>':''}</div></div>
-  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：5 年回測之後 60 天平均落後 3.2%</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px"><div class="lead">跟持股同一套評分（前 20% 之後 60 天贏平均 3.5%）</div><ul class="pts"><li>你的持股、觀察股：用完整財報算，跟持股卡一致</li><li>其他股票：用公開彙總表估算；有配股的公司去年 EPS 有小誤差，「財報轉壞」採保守判斷</li><li>買前仍要細讀財報、看未來規劃與客戶</li></ul></div>`}
+  <div class="t12">${bad===2?'<b style="color:var(--r)">財報、月營收都轉壞：5 年回測之後 60 天平均落後 3.2%</b>':(bad?'1 項轉壞，觀察':'財報、月營收都沒轉壞')}</div></div>`}).join('')+`<div class="t12 mu" style="margin-top:6px"><div class="lead">跟持股同一套評分（前 20% 之後 60 天贏平均 3.5%）</div><ul class="pts"><li>你的持股、觀察股：用完整財報算，跟持股卡一致</li><li>其他股票：用公開彙總表估算；有配股的公司去年 EPS 有小誤差，「財報轉壞」採保守判斷</li><li>上櫃股：評分少了「月營收金額對季營收」那一小項（只抓得到年增率）；營收加速名單只有上市，因為上櫃回測沒通過</li><li>買前仍要細讀財報、看未來規劃與客戶</li></ul></div>`}
 function scoreCard(s,i){const sc=s.score;const r=(k,v,t)=>`<div style="display:grid;grid-template-columns:56px 1fr 28px;gap:8px;align-items:center;font-size:12px"><span>${k}</span><div class="bar"><i style="width:${v}%"></i></div><b style="text-align:right">${v}</b></div>`;
  const note=s.near_cap?'接近單檔上限，只能小量':(s.light==='y'||s.light==='r'?(s.group==='core'?'財報有警訊，先不加碼：':'有偏壞項目：')+(s.bad||[]).filter(x=>!x.startsWith('抗跌度')).map(x=>x.split('：')[1]).join('；'):((f=>f>=80?'財報強':(f>=65?'財報穩定成長':(f>=50?'財報持平、成長有限':'財報偏弱')))(sc.fund)+(sc.tech>=60?'、股價趨勢向上':'，股價趨勢偏弱')+((s.qwarn||[]).length?`（${s.qwarn.length} 條提醒）`:'')));
  return `<div class="card"><div class="row"><b class="mu">${i+1}.</b><b style="font-size:15px">${s.name}</b><span class="ml" style="font-size:22px;font-weight:900">${sc.total}</span><span class="mu" style="font-size:11px">/100</span></div>
@@ -663,7 +693,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
  const m=(B.sim_main||{}).m||{},ew=(B.sim_ew||{}).m||{},r10=B.sim_rand10||{},L=B.r2L||{},q=B.r2q||{},lq=B.r2lq||{},O=B.r2O||{},hv=B.heavy||{};
  return `<div data-fold="營收加速名單" data-meta="${E.n_main} 檔・${esc(E.month)} 營收"></div><div class="t12 mu" style="padding:6px 2px">回測通過的領先指標：營收加速＋財報品質佳（上市）</div>
  <div class="card"><div class="row"><b>${esc(E.month)} 營收｜${E.n_main} 檔符合</b><span class="ml t12 mu">財報 ${esc(E.fq)}</span></div>
- <div class="t12 mu">依加碼優先排序（評分＋成交額），每月營收公布後更新。已排除：財報品質未過 ${E.n_lowq} 檔、擴產警示 ${E.n_heavy} 檔。</div><ul class="pts t12 mu"><li><b>加速幾點</b>：近 3 個月營收年增的平均，比再前 3 個月的平均高幾個百分點（門檻 ${E.rule?E.rule.acc:6} 點；12/10 起由 10 點改 6 點，長期回測依據見下方）。看的是成長變快，不是成長多高</li><li><b>最新月年增不到 20%</b>：這類首選股 5 年回測 60 天平均落後等權大盤 1.4%（59 筆，樣本少），≥20% 的贏 8.2%；還沒通過解凍標準，只提醒</li></ul>
+ <div class="t12 mu">依加碼優先排序（評分＋成交額），每月營收公布後更新。已排除：財報品質未過 ${E.n_lowq} 檔、擴產警示 ${E.n_heavy} 檔。</div><ul class="pts t12 mu"><li><b>加速幾點</b>：近 3 個月營收年增的平均，比再前 3 個月的平均高幾個百分點（門檻 ${E.rule?E.rule.acc:6} 點；12/10 起由 10 點改 6 點，長期回測依據見下方）。看的是成長變快，不是成長多高</li><li><b>最新月年增不到 20%</b>：這類首選股 5 年回測 60 天平均落後等權大盤 1.4%（59 筆，樣本少），≥20% 的贏 8.2%；${OWN_MODE()?'還沒通過解凍標準，只提醒':'還沒驗證通過，只提醒'}</li></ul>
  <div style="display:grid;grid-template-columns:34px 1fr;gap:6px 8px;margin:8px 0;padding:8px 10px;border-radius:10px;background:#f6efe6;font-size:13px">
   <b style="color:var(--g)">買</b><span><span class="tier g"><i></i>首選</span> ＋收盤站上月線<span class="mu">（分散 5～8 檔）</span></span>
   <b>抱</b><span>不因股價短線波動賣，每月營收公布才檢查（平均抱約 2 個月）；掉到 <span class="tier y"><i></i>續抱</span> <b>不用賣</b></span>
@@ -682,7 +712,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
   <li>分散：1 檔最差情況 −21%、5 檔 −11%、8 檔 −9%</li>
   <li>已漲 1 倍分兩批：沒有好處，等於只是買少一點</li>
   <li>上櫃用同方法不成立，所以只列上市</li>
-  <li class="mu">規則是看過全期資料後定的，不算真正的事後驗證；12/7 凍結、12/10 依 2014～2026 長期回測解凍兩條（見下方回測依據），之後用實際訊號驗證</li></ul></div></details>
+  <li class="mu">規則是看過全期資料後定的，不算真正的事後驗證；${OWN_MODE()?'12/7 凍結、12/10 依 2014～2026 長期回測解凍兩條（見下方回測依據），之後用實際訊號驗證':'之後用實際訊號（下方訊號追蹤）驗證'}</li></ul></div></details>
  ${pk||'<div class="t13 mu">本月沒有符合的公司。</div>'}
  <div class="t12" style="margin-top:6px;color:var(--y)"><div class="lead">勝率約 45%：10 檔裡約 5～6 檔會輸大盤</div><ul class="pts"><li>靠少數大漲股拉高平均，所以一定要分散</li><li>這是候選名單，買前仍要細讀財報</li></ul></div></div>
  ${ckCard}
@@ -712,7 +742,7 @@ ${U.recent?`<li>近 3 年（${ym(U.recent.from)} 起）：年化 ${sg(U.recent.n
 <li>砍回的改善幾乎都來自 2021～22 航運一次、前半段完全沒觸發 → 這條依據較薄（推論）</li></ul>
 <div class="mu">解凍標準 6 條：全期年化 +1 點或跌幅少 3 點、前後半都較好、≥7 成起點較好、門檻平滑、有邏輯、近 3 年不明顯變差</div></div>`)(B.unfreeze):''}
  <div class="t12 mu" style="margin-top:4px"><ul class="pts"><li>上櫃回測沒通過，所以名單只有上市</li><li>這方法主要贏「平均股票」，不一定贏加權指數（台積電權重太大）</li><li>過去有效不代表未來有效，先追蹤 3～6 個月</li></ul></div></details></div>
- <div class="card"><b>訊號追蹤（自動對帳）</b><div class="t12 mu"><div class="lead">規則凍結後的真正成績，累積 3～6 個月再判斷</div><ul class="pts"><li>每月 11 日後記下當月名單（規則版本 ${E.rule?E.rule.ver:'v2026-12-10'}；12/10 起加速門檻 6 點）</li><li>20／40／60 個交易日後比對：「首選＋站上月線」贏所有合格股多少（%），已扣成本 0.585%</li></ul></div>
+ <div class="card"><b>訊號追蹤（自動對帳）</b><div class="t12 mu"><div class="lead">規則定下後的真正成績，累積 3～6 個月再判斷</div><ul class="pts"><li>每月 11 日後記下當月名單（規則版本 ${E.rule?E.rule.ver:'v2026-12-10'}；12/10 起加速門檻 6 點）</li><li>20／40／60 個交易日後比對：「首選＋站上月線」贏所有合格股多少（%），已扣成本 0.585%</li></ul></div>
  ${rv?`<table style="width:100%;font-size:11px;margin-top:6px"><tr><th>營收月</th><th>可買檔數</th><th>20天</th><th>40天</th><th>60天</th><th>整份名單60天</th></tr>${rv}</table>`:'<div class="t12 mu" style="margin-top:4px">還沒有紀錄：12/11 起開始記第一筆。</div>'}</div>`}
 function themeBlock(T,D){if(!T||!(T.themes||[]).length)return '';
  const col={'加速流入':'#4E8B5F','持續流入':'#7FA87F','流入放緩':'#B9C59A','換手中':'#C9B27A','持平':'#BDB5AA','賣壓放大':'#C0614F','降溫':'#9AA5B1','資料不足':'#ddd'};
@@ -829,7 +859,7 @@ async function main(){
   <li><b>VIX ≥ 30</b>：之後 60 天平均 +8.8%，但 2008、2020 曾再跌 12～14%</li>
   <li><b>舊三批</b>：止跌確認、外資連買、跌回月線暫停，都沒挑到好時點</li>
   <li class="mu">限制：這是指數回測，個股波動通常比指數大；期間以多頭為主</li></ul></div></details></div>
- ${rk.length?`<div data-fold="個股評分" data-meta="${rk.map(s=>s.name+' '+s.score.total).slice(0,3).join('、')}"></div><div class="t12 mu">基本面 60%・技術 40%（5 年回測：這兩項每年都有效；估值、抗跌、籌碼不計分，只當參考）</div>${rk.map(scoreCard).join('')}`:''}${X&&X.lookup?`<div class="card"><b>查任一上市股評分</b><div class="t12 mu">輸入代號或名稱（${X.lookup.date.slice(4,6)}/${X.lookup.date.slice(6)} 收盤、${esc(X.lookup.season)} 季報、${esc(X.lookup.rev_month||'')} 營收）</div><input id="lkq" placeholder="例如 2317 或 鴻海" oninput="lk(this.value)" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid #ddd;font-size:15px"><div id="lkr"></div></div>`:''}${rk2.length?`<div data-fold="衛星與觀察股評分" data-meta="${rk2.slice(0,3).map(s=>s.name+' '+s.score.total).join('、')}"></div><div class="t12 mu">同一套評分（5 年回測：分數前 20% 之後 60 天贏平均 3.5%），只當參考；加碼名單只看核心股。</div>${rk2.map(s=>scoreCard(s,99)).join('')}`:''}</div>`;
+ ${rk.length?`<div data-fold="個股評分" data-meta="${rk.map(s=>s.name+' '+s.score.total).slice(0,3).join('、')}"></div><div class="t12 mu">基本面 60%・技術 40%（5 年回測：這兩項每年都有效；估值、抗跌、籌碼不計分，只當參考）</div>${rk.map(scoreCard).join('')}`:''}${X&&X.lookup?`<div class="card"><b>查任一上市櫃股評分</b><div class="t12 mu">輸入代號或名稱（${X.lookup.date.slice(4,6)}/${X.lookup.date.slice(6)} 收盤、${esc(X.lookup.season)} 季報、${esc(X.lookup.rev_month||'')} 營收）</div><input id="lkq" placeholder="例如 2317 或 鴻海" oninput="lk(this.value)" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid #ddd;font-size:15px"><div id="lkr"></div></div>`:''}${rk2.length?`<div data-fold="衛星與觀察股評分" data-meta="${rk2.slice(0,3).map(s=>s.name+' '+s.score.total).join('、')}"></div><div class="t12 mu">同一套評分（5 年回測：分數前 20% 之後 60 天贏平均 3.5%），只當參考；加碼名單只看核心股。</div>${rk2.map(s=>scoreCard(s,99)).join('')}`:''}</div>`;
 
  // radar
  $('#flow').innerHTML=flowPage(X&&X.flow,D,X&&X.themes,X&&X.early);if(X&&X.flow)$('#flowDate').textContent=X.flow.date+' 收盤';
