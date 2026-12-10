@@ -268,6 +268,8 @@ function lblQ(s){return String(s).replace(/^①\s*/,'<b style="color:var(--g)">�
 
 if(window.top!==window.self){try{window.top.location=window.location}catch(e){document.documentElement.innerHTML=''}}
 const esc=v=>String(v??'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+// 2026-12-10 資料缺漏時暫停結論（ChatGPT 審查：缺資料時不要假裝有答案）
+function holdWrap(html){const H=window.HOLD;if(!H||!H.on)return html;return `<div class="peach" style="background:#fbebeb"><div class="k">本週・結論暫停</div><div class="big" style="color:#8a2a1f">資料不完整，先不下結論</div><ul class="pts t13">${H.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="t12 mu">買賣動作等資料補齊再看；電腦連上網後 15 分鐘內會自動補</div></div><details class="fold"><summary class="t12">上次的判斷（只供參考）</summary>${html}</details>`}
 // 2026-12-10 說明排版：「A；B；C → 結論」→ 粗體結論在前＋條列（括號內的；不拆）；沒有 → 且只有一句就原樣
 function tx(s){if(s==null||s==='')return '';s=String(s);let con='';const k=s.lastIndexOf('→');if(k>=0){con=s.slice(k+1).trim();s=s.slice(0,k).trim()}
  const pts=[];let d=0,cur='';for(const ch of s){if('（('.includes(ch))d++;else if('）)'.includes(ch))d=Math.max(0,d-1);if(d===0&&'；。'.includes(ch)){if(cur.trim())pts.push(cur.trim());cur=''}else cur+=ch}if(cur.trim())pts.push(cur.trim());
@@ -522,7 +524,7 @@ const md2=d=>{if(!d)return '—';d=String(d);if(/^\d{8}$/.test(d))d=d.slice(0,4)
 const WK='日一二三四五六';const wk=d=>{try{return '（'+WK[new Date(d+'T00:00:00+08:00').getDay()]+'）'}catch(e){return ''}};
 const ago=ts=>{const m=Math.round((Date.now()/1000-ts)/60);return m<60?m+' 分鐘前':(m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前')};
 function newsList(arr){if(!arr||!arr.length)return '<div class="t13 mu">目前沒有抓到新聞（來源連不上時會自動略過）。</div>';
- return arr.map(n=>`<div class="news"><a href="https://news.cnyes.com/news/id/${encodeURIComponent(n.id)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a><div class="row t12 mu" style="margin-top:3px;flex-wrap:wrap">${tonePill(n.tone)}${(n.why||[]).map(w=>`<b style="color:${w.startsWith('你的持股')?'var(--r)':(w.startsWith('題材')?'#8A6FB0':(w.startsWith('重大')?'#c9701a':'#697D95'))}">${esc(w)}</b>`).join(' ')}<span class="ml">鉅亨網・${ago(n.ts)}</span></div></div>`).join('')+'<div class="t12 mu" style="margin-top:8px">排序：你的持股、題材、重大事件優先，越新越前面；每則只放在一類。偏多／偏空是依標題字眼粗判，不是事實；點標題看原文。來源：鉅亨網。</div>'}
+ return arr.map(n=>`<div class="news"><a href="https://news.cnyes.com/news/id/${encodeURIComponent(n.id)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a><div class="row t12 mu" style="margin-top:3px;flex-wrap:wrap">${tonePill(n.tone)}${(n.why||[]).map(w=>`<b style="color:${w.startsWith('你的持股')?'var(--r)':(w.startsWith('題材')?'#8A6FB0':(w.startsWith('重大')?'#c9701a':'#697D95'))}">${esc(w)}</b>`).join(' ')}<span class="ml">鉅亨網・${ago(n.ts)}</span></div></div>`).join('')+'<div class="t12 mu" style="margin-top:8px">排序：你的持股、題材、重大事件優先，越新越前面；每則只放在一類。偏多／偏空是依標題字眼粗判，不是事實；點標題看原文。來源：鉅亨網'+(((window.X||{}).news_at||(window.X||{}).generated)?'・新聞更新 '+esc((window.X||{}).news_at||(window.X||{}).generated):'')+'。</div>'}
 function foreignSheet(F){if(!F)return '';
  return `<div class="row"><b style="font-size:17px">外資動向</b>${tonePill(F.tone)}<span class="ml t12 mu">${md2(F.date)}</span></div>
  <div class="peach" style="margin-top:10px"><div class="k">白話結論</div><div class="big">${F.line}</div><div class="t13"><b>對你的意思：</b>${F.mean}</div></div>
@@ -538,7 +540,7 @@ function openCirc(c){const X=window.X||{};const D=window.D||{};
  if(c==='小海豹們')return go('stocks');
  let h='';
  if(c==='美股'){const O=X.overnight;h=`<div class="row"><b style="font-size:17px">美股收盤＋隔夜</b>${O?tonePill(O.tone):''}<span class="ml t12 mu">${O&&O.us_date?'美股 '+md2(O.us_date):''}</span></div>`;
-  if(O){const p=v=>v==null?'—':(v>0?'+':'')+v+'%';h+=`<div class="peach" style="margin-top:10px"><div class="k">對台股</div><div class="big">${O.line}</div></div><div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:10px">
+  if(O){const p=v=>v==null?'—':(v>0?'+':'')+v+'%';h+=`<div class="peach" style="margin-top:10px"><div class="k">對台股</div><div class="big">${esc(O.line)}</div>${O.why?`<div class="t12" style="margin-top:4px">${tx(O.why)}</div>`:''}</div><div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:10px">
   <div class="stat"><span class="k">費城半導體</span><b>${p(O.sox)}</b></div><div class="stat"><span class="k">那斯達克</span><b>${p(O.ndx)}</b></div>
   <div class="stat"><span class="k">台積電 ADR</span><b>${p(O.tsm)}</b><span class="mu" style="font-size:10px">${O.adr_prem!=null?'對台股溢價 '+p(O.adr_prem):''}</span></div><div class="stat"><span class="k">台指期夜盤${O.night&&O.night.session?'（'+md2(O.night.session.slice(0,10))+'）':''}</span><b>${O.night?(O.night.chg>0?'+':'')+fmt(O.night.chg)+' 點':'—'}</b></div>
   <div class="stat"><span class="k">恐慌指數 VIX</span><b style="color:${O.vix>=25?'var(--dn)':(O.vix>=20?'var(--y)':'var(--ink)')}">${O.vix??'—'}</b><span class="mu" style="font-size:10px">${O.vix_d?md2(O.vix_d)+((O.vix_src||'').includes('存檔')?'（存檔，非最新）':'')+(O.vix_chg5!=null?'・5 日 '+(O.vix_chg5>0?'+':'')+O.vix_chg5:'')+'<br>':''}20 以上緊張、25 以上恐慌</span></div></div>`}
@@ -661,7 +663,7 @@ function phaseCard(P,m,toSell,watch,core,nextEv){
  <button class="evbtn" onclick="openStory(evidenceSlides(),0)">看詳細背景資料（美股・外資・情緒・寬度・族群）›</button></div></details>
 </div>`}
 function usSlide(){const O=(window.X||{}).overnight;if(!O)return null;const p=v=>v==null?'—':(v>0?'+':'')+v+'%';
- return {t:'美股收盤＋隔夜',h:`<div class="peach" style="margin-top:10px"><div class="row"><span class="k">美股 ${md2(O.us_date)}</span><span class="ml">${tonePill(O.tone)}</span></div><div class="big">${esc(O.line)}</div></div>
+ return {t:'美股收盤＋隔夜',h:`<div class="peach" style="margin-top:10px"><div class="row"><span class="k">美股 ${md2(O.us_date)}</span><span class="ml">${tonePill(O.tone)}</span></div><div class="big">${esc(O.line)}</div>${O.why?`<div class="t12" style="margin-top:4px">${tx(O.why)}</div>`:''}</div>
  <div class="grid2" style="margin-top:10px"><div class="stat"><span class="k">費城半導體</span><b>${p(O.sox)}</b></div><div class="stat"><span class="k">那斯達克</span><b>${p(O.ndx)}</b></div><div class="stat"><span class="k">台積電 ADR</span><b>${p(O.tsm)}</b><span class="mu" style="font-size:10px">${O.adr_prem!=null?'溢價 '+p(O.adr_prem):''}</span></div><div class="stat"><span class="k">台指期夜盤</span><b>${O.night?(O.night.chg>0?'+':'')+fmt(O.night.chg)+' 點':'—'}</b></div><div class="stat"><span class="k">VIX</span><b>${O.vix??'—'}</b><span class="mu" style="font-size:10px">${O.vix_d?md2(O.vix_d):''}</span></div></div>
  <div class="k" style="margin:12px 0 2px">美股與 AI 科技新聞</div>${newsList(((window.X||{}).news||{})['美股'])}`}}
 function newsSlide(c){const n=((window.X||{}).news||{})[c];return {t:c==='國際'?'總經政策':'台股與持股',h:`<div class="t12 mu" style="margin-top:8px">${c==='國際'?'聯準會、利率、關稅、出口管制、地緣政治':'你的持股、觀察股、題材股與台股盤勢'}</div>${newsList(n)}`}}
@@ -740,7 +742,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
  <tr><td>＋財報品質佳</td><td>${sg(q.avg)}%</td><td>${q.med}%</td><td>${q.win}%</td><td>${q.t}</td><td>${sg(q.y2223)}%</td></tr>
  <tr><td>＋財報品質差</td><td>${sg(lq.avg)}%</td><td>${lq.med}%</td><td>${lq.win}%</td><td>${lq.t}</td><td>${sg(lq.y2223)}%</td></tr></table>
  <div class="t12" style="margin-top:6px"><div class="lead">整份名單每月換股模擬（含成本、滑價）</div><ul class="pts"><li>全部等權：年化 <b>${m.cagr}%</b>、最大回撤 ${m.mdd}%</li><li>同期：上市平均股票 ${ew.cagr}%、加權指數 ${m.ix_cagr}%（不含息）</li><li>隨機挑 10 檔：年化中位 ${r10.cagr_med}%（最差 5% 為 ${r10.cagr_p5}%）、回撤中位 ${r10.mdd_med}%</li><li>最多連輸大盤 ${r10.streak_max} 個月；贏加權機率 ${r10.beat_ix}%</li></ul></div>
- ${B.acct?`<div class="t12" style="margin-top:6px"><div class="lead">照現行規則（v2026-12-10）完整模擬一個帳戶：要有帳戶腰斬的準備</div><ul class="pts"><li>年化 <b>${sg(B.acct.cagr)}%</b>（同期加權 ${sg(B.acct.ix_cagr)}%，不含息）</li><li>最大跌幅 <b style="color:var(--dn)">${B.acct.mdd}%</b>（加權 ${B.acct.ix_mdd}%）：發生在 2026/6～11 半導體同步大跌，大盤跌約 25%、帳戶跌約一半</li><li>持有天數中位 ${B.acct.hold_med} 天；最多連虧 ${B.acct.streak} 筆</li><li><b>衛星部位大小，用「跌一半也抱得住」來決定</b></li></ul><div class="mu">${esc(B.acct.period||'')}，每檔 10%、最多 8 檔、超過 20% 砍回 10%、扣成本</div></div>`:''}
+ ${B.acct?`<div class="t12" style="margin-top:6px"><div class="lead">照現行規則（v2026-12-10）完整模擬一個帳戶：要有帳戶腰斬的準備</div><ul class="pts"><li>年化 <b>${sg(B.acct.cagr)}%</b>（同期加權 ${sg(B.acct.ix_cagr)}% 不含息${B.acct.ixt_cagr!=null?`、含息 ${sg(B.acct.ixt_cagr)}%`:''}）</li><li>最大跌幅 <b style="color:var(--dn)">${B.acct.mdd}%</b>（加權 ${B.acct.ix_mdd}%）：發生在 2026/6～11 半導體同步大跌，大盤跌約 25%、帳戶跌約一半</li><li>持有天數中位 ${B.acct.hold_med} 天；最多連虧 ${B.acct.streak} 筆</li><li><b>衛星部位大小，用「跌一半也抱得住」來決定</b></li>${(()=>{const d=(B.dist||{})['名單全部 x120'],d1=(B.dist||{})['優先區 x120'];return d?`<li>每檔之後 120 天比全市場（${d.n.toLocaleString()} 筆）：中位數 ${sg(d.med)}%、最差一成 ${sg(d.p10)}%、最好一成 ${sg(d.p90)}%、贏的比例 ${d.win}%${d1?`；首選區中位數 ${sg(d1.med)}%、贏 ${d1.win}%`:''}</li>${d.med<d.avg/2?`<li>平均 ${sg(d.avg)}% 主要靠少數大漲股撐起來（中位數只有 ${sg(d.med)}%），一定要分散</li>`:''}`:''})()}</ul><div class="mu">${esc(B.acct.period||'')}，每檔 10%、最多 8 檔、超過 20% 砍回 10%、扣成本</div></div>`:''}
  ${B.robust&&B.robust.drop?(R=>`<div class="t12" style="margin-top:8px"><div class="lead">可信度檢查：大漲股買得到，但報酬很依賴它們</div><ul class="pts">
 <li>漲跌停：開盤漲停不買、鎖跌停延一天賣，年化仍 ${sg(R.limit.cagr)}%（幾乎沒影響）</li>
 <li>拿掉最賺的 5／10／20 筆：年化 ${sg(R.drop['5'].cagr)}%／${sg(R.drop['10'].cagr)}%／${sg(R.drop['20'].cagr)}%（加權 ${sg(R.ix_cagr)}%）→ <b>要照名單分散買，不能挑著買</b></li>
@@ -819,8 +821,9 @@ async function main(){
   let _d=new Date(_now);if(_now.getHours()*60+_now.getMinutes()<15*60+30)_d.setDate(_d.getDate()-1);
   for(let k=0;k<15&&(_d.getDay()===0||_d.getDay()===6||_hol.has(_iso(_d)));k++)_d.setDate(_d.getDate()-1);
   const _exp=_iso(_d),_have=(D.market||{}).date;
-  if(_have&&_have<_exp){let n=0;const t=new Date(_have+'T12:00:00');while(_iso(t)<_exp){t.setDate(t.getDate()+1);if(t.getDay()%6&&!_hol.has(_iso(t)))n++}
+  window._STALE=null;if(_have&&_have<_exp){let n=0;const t=new Date(_have+'T12:00:00');while(_iso(t)<_exp){t.setDate(t.getDate()+1);if(t.getDay()%6&&!_hol.has(_iso(t)))n++}window._STALE={n,have:_have};
    document.querySelector('.app').insertAdjacentHTML('afterbegin',`<div style="margin:8px 12px;padding:10px 12px;border-radius:12px;background:#fbebeb;color:#8a2a1f;font-size:13px;line-height:1.6"><b>資料停在 ${_have.slice(5).replace('-','/')}，已經 ${n} 個交易日沒更新。</b>畫面上的大盤、持股、訊號都是舊的。電腦連上網後 15 分鐘內會自動補；急的話在電腦雙擊「更新海豹資料」。</div>`)}}
+ {const _is=[];const _s=window._STALE;if(_s&&_s.n>=1)_is.push(`資料停在 ${_s.have.slice(5).replace('-','/')}，已 ${_s.n} 個交易日沒更新`);((X&&X.data_check)||{}).issues?.forEach(i=>_is.push(i));window.HOLD={on:_is.length>0,issues:_is}}
  const m=D.market;const S=D.stocks;const core=S.filter(s=>s.group==='core'),sat=S.filter(s=>s.group==='sat');
  $('#myN').textContent=S.length?`我的 ${S.length} 檔${(D.watch||[]).length?'＋'+D.watch.length:''}`:`我的小海豹`;$('#hdrDate').textContent=(m.date||'').slice(5).replace('-','/');$('#genTime').textContent=D.generated+' 更新';$('#stkDate').textContent=(m.date||'')+' 收盤';
  const h=D.health,fresh=h.stock_date===h.index_date&&h.rev_month;
@@ -840,7 +843,7 @@ async function main(){
  if(C)mk+=dcard('市場擁擠度','#E6CF97',C.tone,C.line,C.items.join('｜'),"openSheet(crowdSheet(window.X.crowd))");
  if(SC)mk+=dcard('主流族群','#D9BCC0',SC.tone,SC.line,`近 ${SC.days} 日最強：${SC.top.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}｜最弱：${SC.bot.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}`,"go('flow')");
  const nextEv=EV.filter(e=>e.d>=m.date).slice(0,2);const PH=X&&X.phase;
- $('#home').innerHTML=`<div class="sec">${PH?phaseCard(PH,m,toSell,watch,core,nextEv):`<div class="peach"><div class="k">本週・一句話結論</div><div class="big">${head}</div></div>`}${chCard((X||{}).changes)}${aiHealthCard((X||{}).ai_health)}${rhMini((X||{}).rule_health)}
+ $('#home').innerHTML=`<div class="sec">${PH?holdWrap(phaseCard(PH,m,toSell,watch,core,nextEv)):`<div class="peach"><div class="k">本週・一句話結論</div><div class="big">${head}</div></div>`}${chCard((X||{}).changes)}${aiHealthCard((X||{}).ai_health)}${rhMini((X||{}).rule_health)}
  <div class="grid2">
  <div class="mini" onclick="go('stocks')"><span class="k">小海豹們</span>${S.length?`<b>核心 <i class="dot g"></i>${coreG} <i class="dot y"></i>${core.length-coreG}</b>`:`<b>🦭 我的小海豹</b>`}<span class="t12 mu">${S.length?`衛星 ${toSell.length} 檔處理、${watch.length} 檔觀察`:(()=>{const a=mpLoad(),v=a.map(mpV);return a.length?`${a.length} 檔・${v.filter(x=>x==='賣').length} 檔要賣、${v.filter(x=>x==='觀察').length} 檔觀察`:'還沒加入股票'})()}</span></div>
  <div class="mini" onclick="go('score')"><span class="k">加碼</span><b>${m.batch3?'剩下 2/3 可投入':'先投 1/3'}</b><span class="t12 mu">${m.batch3?'大盤已站回季線 +2%':'剩下等站回季線 +2%（差 '+m.gap_q2_pct+'%）'}・候選 ${rkBuy[0]?esc(rkBuy[0].name):'無（核心都有警訊）'}</span></div>
