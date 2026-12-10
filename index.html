@@ -561,6 +561,19 @@ function trendCard(T){if(!T||!T.groups)return '';
  <li>「起漲前」（營收先變好、股價還沒動）長期回測 120 天反而輸 ${_sg(((T.bt['起漲前']||{}).x120||{}).avg,2)}% → 不顯示；台股是股價先確認</li>
  <li>定義：營收加速＝近 3 月年增平均比前 3 月高 10 點以上（跟回測一致）；股價位置＝過去 120 個交易日產業平均贏全市場；產業至少 8 家</li></ul>
  <div class="t12 mu">產業用目前官方產業別（只含上市）；網頁用收盤價、未含息，跟回測程式比對 2026/11 分組：主升段 4 個全同、末升段 7／8 同</div></div>`}
+function chCard(C){if(!C)return '';const extra=(typeof mpDiff==='function')?mpDiff():[];const items=(C.items||[]).concat(extra);
+ const ORD=['持股','我的小海豹','大盤','名單','趨勢雷達','觀察指標'];const dot=t=>`<i class="dot ${t==='r'?'r':(t==='g'?'g':'y')}"></i>`;
+ const row=i=>`<div class="t13" style="margin-top:5px">${dot(i.tone)} <b>${esc(i.what)}</b><div class="t12 mu" style="margin-left:14px">${esc(i.why||'')}</div></div>`;
+ const grp=ORD.filter(k=>items.some(i=>i.cat===k)).map(k=>{const v=items.filter(i=>i.cat===k);return `<div class="k" style="margin-top:8px">${k}（${v.length}）</div>`+(v.length>6?v.slice(0,5).map(row).join('')+`<details><summary class="t12">其他 ${v.length-5} 項 ▾</summary>${v.slice(5).map(row).join('')}</details>`:v.map(row).join(''))}).join('');
+ const imp=items.filter(i=>['持股','我的小海豹','大盤'].includes(i.cat)).length;
+ return `<div class="card"><div class="row"><b>跟上個交易日比</b><span class="ml t12 mu">${C.prev?md2(C.prev)+' → ':''}${md2(C.date)}</span></div>
+ <div class="lead t13" style="margin-top:4px">${items.length?(imp?`${imp} 項跟你的動作有關，先看上面`:'只有名單或觀察指標變動，持股與大盤判斷沒變'):(C.note||'沒有會改變判斷的變化')}</div>${grp}</div>`}
+function mpDiff(){if(storyOwn())return [];const a=mpLoad();if(!a.length)return [];const d=((window.D||{}).market||{}).date;let st={};try{st=JSON.parse(localStorage.getItem('seal_mp_hist')||'{}')||{}}catch(e){}
+ const now={};a.forEach(x=>{const v=mpV(x);if(v)now[x.c]=v});
+ if(!st.cur||st.cur.date!==d)st={prev:st.cur||null,cur:{date:d,v:now}};else st.cur.v=now;
+ try{localStorage.setItem('seal_mp_hist',JSON.stringify(st))}catch(e){}
+ const P=(st.prev||{}).v||{},L=((window.X||{}).lookup||{}).rows||{};
+ return a.filter(x=>P[x.c]&&now[x.c]&&P[x.c]!==now[x.c]).map(x=>({cat:'我的小海豹',what:`${(L[x.c]||[x.c])[0]}：${P[x.c]} → ${now[x.c]}`,why:'用跟版主同一套規則重新判斷（財報＋月營收、名單分組、你設的出場條件）',tone:/賣/.test(now[x.c])?'r':(now[x.c]==='續抱'||now[x.c]==='沒轉壞'?'g':'y')}))}
 function aiHealthCard(A){if(!A||!A.items)return '';
  const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)'},W={g:'正常',y:'留意',r:'警訊'};
  const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${esc(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}<div class="t12 mu">${esc(i.why)}</div></li>`).join('');
@@ -683,6 +696,10 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
  <tr><td>＋財報品質差</td><td>${sg(lq.avg)}%</td><td>${lq.med}%</td><td>${lq.win}%</td><td>${lq.t}</td><td>${sg(lq.y2223)}%</td></tr></table>
  <div class="t12" style="margin-top:6px"><div class="lead">整份名單每月換股模擬（含成本、滑價）</div><ul class="pts"><li>全部等權：年化 <b>${m.cagr}%</b>、最大回撤 ${m.mdd}%</li><li>同期：上市平均股票 ${ew.cagr}%、加權指數 ${m.ix_cagr}%（不含息）</li><li>隨機挑 10 檔：年化中位 ${r10.cagr_med}%（最差 5% 為 ${r10.cagr_p5}%）、回撤中位 ${r10.mdd_med}%</li><li>最多連輸大盤 ${r10.streak_max} 個月；贏加權機率 ${r10.beat_ix}%</li></ul></div>
  ${B.acct?`<div class="t12" style="margin-top:6px"><div class="lead">照現行規則（v2026-12-10）完整模擬一個帳戶：要有帳戶腰斬的準備</div><ul class="pts"><li>年化 <b>${sg(B.acct.cagr)}%</b>（同期加權 ${sg(B.acct.ix_cagr)}%，不含息）</li><li>最大跌幅 <b style="color:var(--dn)">${B.acct.mdd}%</b>（加權 ${B.acct.ix_mdd}%）：發生在 2026/6～11 半導體同步大跌，大盤跌約 25%、帳戶跌約一半</li><li>持有天數中位 ${B.acct.hold_med} 天；最多連虧 ${B.acct.streak} 筆</li><li><b>衛星部位大小，用「跌一半也抱得住」來決定</b></li></ul><div class="mu">${esc(B.acct.period||'')}，每檔 10%、最多 8 檔、超過 20% 砍回 10%、扣成本</div></div>`:''}
+ ${B.robust&&B.robust.drop?(R=>`<div class="t12" style="margin-top:8px"><div class="lead">可信度檢查：大漲股買得到，但報酬很依賴它們</div><ul class="pts">
+<li>漲跌停：開盤漲停不買、鎖跌停延一天賣，年化仍 ${sg(R.limit.cagr)}%（幾乎沒影響）</li>
+<li>拿掉最賺的 5／10／20 筆：年化 ${sg(R.drop['5'].cagr)}%／${sg(R.drop['10'].cagr)}%／${sg(R.drop['20'].cagr)}%（加權 ${sg(R.ix_cagr)}%）→ <b>要照名單分散買，不能挑著買</b></li>
+<li>資金容量：九成買進的部位不超過日均成交額 5%，帳戶約 ${R.capacity.pct5.p10} 億以內</li></ul></div>`)(B.robust):''}
  ${B.unfreeze?(U=>`<div class="t12" style="margin-top:8px"><div class="lead">12/10 依長期回測解凍兩條：營收加速門檻 ${U.old_acc}→6 點、從名單買進單檔超過 20% 砍回 10%</div>
 <table class="tb" style="margin:4px 0;font-size:11px"><tr><th>帳戶模擬 ${esc((U.period||[]).map(ym).join('～'))}</th><th>年化</th><th>最大跌幅</th><th>前半 2014～19</th><th>後半 2020～26</th></tr>
 <tr><td>舊 v2026-12-07</td><td>${sg(U.old.cagr)}%</td><td>${U.old.mdd}%</td><td>${sg(U.old.h1)}%</td><td>${sg(U.old.h2)}%</td></tr>
@@ -778,7 +795,7 @@ async function main(){
  if(C)mk+=dcard('市場擁擠度','#E6CF97',C.tone,C.line,C.items.join('｜'),"openSheet(crowdSheet(window.X.crowd))");
  if(SC)mk+=dcard('主流族群','#D9BCC0',SC.tone,SC.line,`近 ${SC.days} 日最強：${SC.top.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}｜最弱：${SC.bot.map(x=>esc(x.s)+' '+pct(x.chg)).join('、')}`,"go('flow')");
  const nextEv=EV.filter(e=>e.d>=m.date).slice(0,2);const PH=X&&X.phase;
- $('#home').innerHTML=`<div class="sec">${PH?phaseCard(PH,m,toSell,watch,core,nextEv):`<div class="peach"><div class="k">本週・一句話結論</div><div class="big">${head}</div></div>`}${aiHealthCard((X||{}).ai_health)}${rhMini((X||{}).rule_health)}
+ $('#home').innerHTML=`<div class="sec">${PH?phaseCard(PH,m,toSell,watch,core,nextEv):`<div class="peach"><div class="k">本週・一句話結論</div><div class="big">${head}</div></div>`}${chCard((X||{}).changes)}${aiHealthCard((X||{}).ai_health)}${rhMini((X||{}).rule_health)}
  <div class="grid2">
  <div class="mini" onclick="go('stocks')"><span class="k">小海豹們</span>${S.length?`<b>核心 <i class="dot g"></i>${coreG} <i class="dot y"></i>${core.length-coreG}</b>`:`<b>🦭 我的小海豹</b>`}<span class="t12 mu">${S.length?`衛星 ${toSell.length} 檔處理、${watch.length} 檔觀察`:(()=>{const a=mpLoad(),v=a.map(mpV);return a.length?`${a.length} 檔・${v.filter(x=>x==='賣').length} 檔要賣、${v.filter(x=>x==='觀察').length} 檔觀察`:'還沒加入股票'})()}</span></div>
  <div class="mini" onclick="go('score')"><span class="k">加碼</span><b>${m.batch3?'剩下 2/3 可投入':'先投 1/3'}</b><span class="t12 mu">${m.batch3?'大盤已站回季線 +2%':'剩下等站回季線 +2%（差 '+m.gap_q2_pct+'%）'}・候選 ${rkBuy[0]?esc(rkBuy[0].name):'無（核心都有警訊）'}</span></div>
