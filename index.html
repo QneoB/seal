@@ -86,7 +86,7 @@ details summary::-webkit-details-marker{display:none}
 .sheet>div{transition:transform .2s ease}
 .riskline{border-color:#f0b6ad;background:#fff6f3}
 .vtag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid}
-.tier{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:2px 9px 2px 7px;border-radius:999px;line-height:1.5;vertical-align:middle}.tier i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}.tier.g{background:#e4eee6;color:var(--g)}.tier.y{background:#f8edd6;color:#a87208}.tier.r{background:#f6e0da;color:var(--r)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 2px 1px;vertical-align:middle}.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}
+.tier{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.08);display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:2px 9px 2px 7px;border-radius:999px;line-height:1.5;vertical-align:middle}.tier i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}.tier.g{background:#e4eee6;color:var(--g)}.tier.y{background:#f8edd6;color:#a87208}.tier.r{background:#f6e0da;color:var(--r)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 2px 1px;vertical-align:middle}.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}
 .seal-logo *{transform-box:view-box}
 .sl-tilt{animation:slTilt 3s ease-in-out infinite;transform-origin:85px 120px}
 .sl-blink{animation:slBlink 3.5s infinite;transform-origin:85px 70px}
@@ -605,11 +605,11 @@ function mpDiff(){if(storyOwn())return [];const a=mpLoad();if(!a.length)return [
  const P=(st.prev||{}).v||{},L=((window.X||{}).lookup||{}).rows||{};
  return a.filter(x=>P[x.c]&&now[x.c]&&P[x.c]!==now[x.c]).map(x=>({cat:'我的小海豹',what:`${(L[x.c]||[x.c])[0]}：${P[x.c]} → ${now[x.c]}`,why:'用跟大君同一套規則重新判斷（財報＋月營收、名單分組、你設的出場條件）',tone:/賣/.test(now[x.c])?'r':(now[x.c]==='續抱'||now[x.c]==='沒轉壞'?'g':'y')}))}
 function aiHealthCard(A){if(!A||!A.items)return '';
- const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)'},W={g:'正常',y:'留意',r:'警訊'};
+ const C={g:'var(--up)',y:'var(--y)',r:'var(--dn)',n:'#b9ab9c'},W={g:'正常',y:'留意',r:'警訊',n:'只顯示、不亮燈'};
  const rows=A.items.map(i=>`<li><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[i.st]};margin-right:4px"></span><b>${esc(i.k)}</b>（${W[i.st]}）：${esc(i.v)}${i.down&&i.down.length&&i.st!=='g'?`<div class="t12 mu">下修：${esc(i.down.join('、'))}</div>`:''}${i.notes?`<details><summary class="t12 mu">各家說法與原文</summary><div class="t12">${i.notes.map(esc).join('<br>')}</div></details>`:''}<div class="t12 mu">${esc(i.why)}</div></li>`).join('');
  return `<div class="card" style="margin-top:10px"><div class="row"><b>AI 行情健康度</b><span class="ml" style="color:${C[A.tone]};font-weight:800">${esc(A.label)}</span></div>
  <div class="t12 mu">判斷這波下跌是「股價修正」還是「AI 需求轉弱」的檢查點</div><ul class="pts t13">${rows}</ul>
- <div class="t12 mu" style="margin-top:4px">觀察指標，沒有回測，不影響買賣規則。最重要的警訊是法人共識開始下修。</div></div>`}
+ <div class="t12 mu" style="margin-top:4px">不影響買賣規則。2 年期公債殖利率有回測（主要來自 2022，參考）；雲端資本支出回測不支持當警訊，只顯示；其他是觀察指標、沒有回測。</div></div>`}
 function phaseCard(P,m,toSell,watch,core,nextEv){
  const V=P.view||null;
  const col={bull:'var(--up)',edge:'var(--y)',rebound:'#c9701a',falling:'var(--dn)'}[P.phase]||'var(--ink)';
@@ -674,6 +674,11 @@ function valDetail(s){const V=(((window.X||{}).valuation)||{}).by||{};const v=V[
  <div class="t12" style="margin-top:4px">現價 ${fmt(v.price)} → <b>${v.pos}</b>｜目前${v.method} ${v.now}（區間 ${v.band.join('／')}）${v.fwd_fair?`<br>用明年預估 EPS 算的合理價約 ${fmt(v.fwd_fair)}`:''}</div>
  ${v.reliable?'':`<div class="t12" style="color:var(--y)">⚠️ 參考性低：${esc(v.why_low.join('；'))}</div>`}<div class="t12 mu">只當參考，不是買賣訊號（未回測）。資料：證交所。</div></div>`}
 
+function tierGo(t){const go_=()=>{const g=document.getElementById('tg-'+t);if(!g)return false;let d=g.parentElement;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}
+ const b=g.querySelector('.tg-b');if(b&&b.style.display==='none'){b.style.display='block';const l=g.querySelector('.tg-l');if(l)l.textContent='收合 ▴'}
+ g.scrollIntoView({behavior:'smooth',block:'start'});return true};
+ if(CUR!=='flow'){go('flow');setTimeout(go_,450)}else go_()}
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('.tier');if(!p||e.target.closest('[role=button]'))return;const t=p.classList.contains('g')?1:(p.classList.contains('y')?2:(p.classList.contains('r')?3:0));if(t){e.stopPropagation();tierGo(t)}});
 function tierTg(el){const b=el.nextElementSibling;if(!b)return;const on=b.style.display==='none';b.style.display=on?'block':'none';const l=el.querySelector('.tg-l');if(l)l.textContent=on?'收合 ▴':'展開名單 ▾'}
 function earlyBlock(E,D){if(!E||!E.picks)return '';
  const sg=v=>v==null?'—':(v>0?'+':'')+v;const B=E.bt||{};const ym=d=>d?d.slice(0,4)+'/'+d.slice(4,6):'';
@@ -682,7 +687,7 @@ function earlyBlock(E,D){if(!E||!E.picks)return '';
  const rng=t=>{const ix=P.map((p,k)=>p.tier===t?k:-1).filter(k=>k>=0);return ix.length?[ix[0]+1,ix[ix.length-1]+1]:null};
  const grp=(t,desc,open)=>{const r=rng(t);if(!r)return '';const body=P.map((p,k)=>p.tier===t?row(p,k):'').join('');const head=`${PL(t)} <b>第 ${r[0]}～${r[1]} 名</b>（${r[1]-r[0]+1} 檔）<span class="t12 mu">　${desc}</span>`;
   // 12/10：原本用 details 展開，手機上常點不開 → 改成整列大按鈕，點一下展開／收合
-  return open?`<div style="margin-top:8px">${head}${body}</div>`:`<div style="margin-top:8px"><div role="button" onclick="tierTg(this)" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none">${head}<b class="ml tg-l" style="color:var(--g);white-space:nowrap">展開名單 ▾</b></div><div class="tg-b" style="display:none">${body}</div></div>`};
+  return open?`<div id="tg-${t}" style="margin-top:8px">${head}${body}</div>`:`<div id="tg-${t}" style="margin-top:8px"><div role="button" onclick="tierTg(this)" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none">${head}<b class="ml tg-l" style="color:var(--g);white-space:nowrap">展開名單 ▾</b></div><div class="tg-b" style="display:none">${body}</div></div>`};
  const pk=P.length&&P[0].tier?grp(1,'買進從這裡挑',true)+grp(2,'持有中繼續抱，不新買',false)+grp(3,'持有中掉到這裡就賣',false):P.slice(0,30).map(row).join('');
  const hi=(E.held_in||[]).map(p=>`<div class="t12" style="padding:2px 0"><b>${esc(p.n)}</b>（${p.held}）營收加速${p.q===false?'，但<b style="color:var(--y)">財報品質未過</b>':(p.q?'，財報品質佳':'')}${p.heavy?`，<b style="color:var(--r)">擴產警示</b>`:''}</div>`).join('');
  const wn=(E.warn||[]).map(w=>`<div class="t12" style="padding:2px 0"><b>${esc(w.n)}</b>（${w.tag}）非流動資產年增 ${w.nca_g}%</div>`).join('');
